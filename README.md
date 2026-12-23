@@ -1,4 +1,4 @@
-# ASUS Vivobook 15 (X1504ZA) — Complete macOS OpenCore Guide & Setup
+# ASUS Vivobook 15 (X1504ZA): Complete macOS OpenCore Guide & Setup
 
 [![macOS](https://img.shields.io/badge/macOS-Tahoe%2026.7.4%20%7C%20Sequoia%2015.x-blue?style=for-the-badge&logo=apple)](https://www.apple.com/macos)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-green?style=for-the-badge&logo=codefactor)](https://github.com/acidanthera/OpenCorePkg)
@@ -11,10 +11,10 @@
 A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing toolkit, performance tuning `LaunchDaemon`, and benchmarks for running **macOS Tahoe `26.7.4` (`25G429`)** on the **ASUS Vivobook 15 (`X1504ZA`)** with **12th Gen Intel Core i5-1235U** and **Intel Iris Xe Graphics (`8086:46A8`)**.
 
 > [!NOTE]
-> **December 2026 Milestone — Full Native Experience on macOS Tahoe 26.7.4:**
-> * **`XeGfx v0.2.1-2` (`Metal 4`)** — `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC).
-> * **`AMFIAnchor 0.1.2` (AMFI 100% ON)** — Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave!).
-> * **`IntelHybridCores 0.5.1`** — Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
+> **December 2026 Milestone: Full Native Experience on macOS Tahoe 26.7.4**
+> * **`XeGfx v0.2.1-2` (`Metal 4`):** `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC).
+> * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave).
+> * **`IntelHybridCores 0.5.1`:** Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
 > * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
 
 > [!IMPORTANT]
@@ -51,7 +51,7 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graphics acceleration to macOS Tahoe `26.7.4`:
 * **`Metal 4`** with `15360 MB` dynamic VRAM and live **GPU Utilization %** exposed in `PerformanceStatistics` (works in Activity Monitor, Vorssaint, and TMOG).
 * **Safari GPU Sandbox:** `XeGfxWebKit.kext (1.0.0)` enables native Metal 4 acceleration in Safari.
-* **Brave (`159.x`, `Sandboxed: true` — no `--disable-gpu-sandbox`, `0` GPU crashes):**
+* **Brave (`159.x`, `Sandboxed: true`, no `--disable-gpu-sandbox`, `0` GPU crashes):**
   * `GraphiteDawnMetal`, WebGL / WebGL2 / WebGPU = **Hardware accelerated**
   * **Hardware Decode (`PWR:Yes`):** H.264 / VP9 Profile 0 & 2 HDR (up to `4096×4096`), H.265/HEVC Main & Main10 / AV1 Main10 HDR (up to `8192×8192`)
   * **Hardware Encode:** H.264 (Baseline / Main / High) & H.265/HEVC Main (up to `4096×2304` / `120 fps`)
@@ -63,16 +63,16 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graph
 > ```bash
 > sudo nvram -d xegfx-boot-starts && sudo nvram -d 7C436110-AB2A-4BBB-A880-FE41995C9F82:xeintelfb-starts
 > ```
-> Also avoid running `spindump` or `stackshot` while `XeGfx` is loaded — use `sysctl`, `ps`, `/usr/bin/log`, and `/Library/Logs/DiagnosticReports` instead.
+> Also avoid running `spindump` or `stackshot` while `XeGfx` is loaded. Use `sysctl`, `ps`, `/usr/bin/log`, and `/Library/Logs/DiagnosticReports` instead.
 
 ### 2. AMFI **100% ON** with `AMFIAnchor 0.1.2` (Fixes Microphone & TCC on macOS 26!)
 * **Problem:** On macOS Tahoe 26, booting with `amfi_get_out_of_my_way=1` causes `tccd` to silently reject **new** TCC prompts (`CS_PLATFORM_BINARY set but not AppleSigned; prompt policy is Deny`), blocking microphone access in Discord and other apps system-wide.
 * **Fix:** Using **[`b00t0x/AMFIAnchor` (`0.1.2`)](https://github.com/b00t0x/AMFIAnchor)**, you generate your own private local RSA signing chain and re-sign `XeGfx`'s user-space driver binaries so macOS trusts them **with AMFI completely enabled**.
-* **Verified live in `TCC.db`:** Native macOS microphone prompt popped in Discord 2.0 (`com.hnc.Discord`) and Brave (`com.brave.Browser`) — both allowed and working!
+* **Verified live in `TCC.db`:** Native macOS microphone prompt popped in Discord 2.0 (`com.hnc.Discord`) and Brave (`com.brave.Browser`). Both allowed and working.
 
 #### Reusable Setup Scripts (`Utilities/amfianchor/`)
 > [!CAUTION]
-> **Never commit or share `~/xegfx-amfi-signing/`** — those are your private signing keys. `.gitignore` already excludes `*.key.pem`, `*.cert.pem`, `*.csr.pem`, `*.srl`, and `xegfx-amfi-signing/`.
+> **Never commit or share `~/xegfx-amfi-signing/`.** Those are your private signing keys. `.gitignore` already excludes `*.key.pem`, `*.cert.pem`, `*.csr.pem`, `*.srl`, and `xegfx-amfi-signing/`.
 
 1. **One-time CA & codeless anchor kext generation:**
    ```bash
@@ -99,10 +99,10 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graph
 * **Bluetooth (`13d3:3579`):** Working via `BlueToolFixup` + [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (`-btlfxboardid -btlfxallowanyaddr`).
 
 ### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
-* **`CpuTopologyRebuild.kext` is kept disabled** — it caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114–118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
+* **`CpuTopologyRebuild.kext` is kept disabled.** It caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114-118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
 * **`IntelHybridCores 0.5.1`** replaces it with **zero panics**, unlocking:
-  * `debug.hc_pl1=15,25` — `15 W` on battery, **`25 W` on AC** (`MMIO PL1` unlocked, ASUS `cTDP L2 = 28 W`, **+67%** over the 15 W BIOS cap)
-  * `debug.hc_mode=4` — strict Apple Silicon-style E-core background isolation
+  * `debug.hc_pl1=15,25`: `15 W` on battery, **`25 W` on AC** (`MMIO PL1` unlocked, ASUS `cTDP L2 = 28 W`, **+67%** over the 15 W BIOS cap)
+  * `debug.hc_mode=4`: strict Apple Silicon-style E-core background isolation
 * **`SMCProcessor 1.3.9`** adds live CPU temperature and wattage telemetry.
 * **Locked GPU tuning:**
   * `debug.xegfx_freq_min=1200` (full `RP0 1200 MHz` floor; use `1000` for quieter fan)
@@ -123,29 +123,29 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 
 | Configuration | `draw` avg | `blit` avg | `clear` avg | `eb lookup` | `eb submit` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `XeGfx v0.1.4` (defaults) | `6.72 ms` | — | — | — | — |
+| `XeGfx v0.1.4` (defaults) | `6.72 ms` | N/A | N/A | N/A | N/A |
 | `XeGfx v0.1.6` (`1200 MHz`, `512 MB` pool) | `4.09 ms` | `2.95 ms` | `11.22 ms` | `293 µs` | `72 µs` |
 | `XeGfx v0.2.1-2` + `IHC 0.5.1` (`mode 2`) | **`3.24 ms`** (2.1× faster) | `2.99 ms` | **`4.22 ms`** | **`208 µs`** (`0.08%` slow) | **`58 µs`** (`0` slow, 4.1× faster) |
-| `XeGfx v0.2.1-2` + `IHC 0.5.1` (**`25 W` PL1, `mode 4`**) | `3.71 ms` | **`2.78 ms`** (`max 3.19`) | `5.49 ms` | — | — |
+| `XeGfx v0.2.1-2` + `IHC 0.5.1` (**`25 W` PL1, `mode 4`**) | `3.71 ms` | **`2.78 ms`** (`max 3.19`) | `5.49 ms` | N/A | N/A |
 
 ---
 
 ## Screenshots (macOS Tahoe 26.7.4)
 
-| About This Mac (Serial Redacted) | System Information — Iris Xe `Metal 4` |
+| About This Mac (Serial Redacted) | System Information: Iris Xe `Metal 4` |
 | :---: | :---: |
 | ![About This Mac](Screenshots/01_About_This_Mac.png) | ![Graphics Metal 4](Screenshots/02_Graphics_Metal4.jpg) |
 
-| TMOG — Hybrid P/E CPU Scheduling | TMOG — Live GPU Utilization % |
+| TMOG: Hybrid P/E CPU Scheduling | TMOG: Live GPU Utilization % |
 | :---: | :---: |
 | ![TMOG CPU](Screenshots/03_TMOG_CPU_Hybrid.jpg) | ![TMOG GPU](Screenshots/05_TMOG_GPU_Utilization.jpg) |
 
-| TMOG — 20 GB Memory (0 B Swap) |
+| TMOG: 20 GB Memory (0 B Swap) |
 | :---: |
 | ![TMOG Memory](Screenshots/04_TMOG_Memory.jpg) |
 
 > [!TIP]
-> Don't be confused by **`2.5 GHz Apple M4`** in About This Mac — that's just cosmetic via [`RestrictEvents`](https://github.com/acidanthera/RestrictEvents) (`revcpuname = Apple M4`, `revpatch=sbvmm,cpuname`). The actual CPU is the **Intel Core i5-1235U** (10 cores: 2P + 8E).
+> Don't be confused by **`2.5 GHz Apple M4`** in About This Mac. That's just cosmetic via [`RestrictEvents`](https://github.com/acidanthera/RestrictEvents) (`revcpuname = Apple M4`, `revpatch=sbvmm,cpuname`). The actual CPU is the **Intel Core i5-1235U** (10 cores: 2P + 8E).
 
 ---
 
@@ -186,17 +186,17 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 
 ## Credits & Acknowledgements
 
-* **[jigyanshu-codes](https://github.com/jigyanshu-codes/WTLWireless)** — [`WTLWireless`](https://github.com/jigyanshu-codes/WTLWireless) (native MT7902 Wi-Fi), [`SimpleMtkBtFw`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (MT7902 Bluetooth), and X1504ZA verification
-* **[rodgod-rr](https://github.com/rodgod-rr/XeGfx-intel-drivers)** — `XeGfx` (`Metal 4`, live GPU %, `XeGfx Setup.app`), `XeGfxWebKit`, and `IntelHybridCores`
-* **[b00t0x](https://github.com/b00t0x/AMFIAnchor)** — [`AMFIAnchor`](https://github.com/b00t0x/AMFIAnchor) (AMFI-ON code-signing trust anchor) and pioneering [`WhateverXe`](https://github.com/b00t0x/WhateverXe)
-* **[Acidanthera](https://github.com/acidanthera)** — [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg), [Lilu](https://github.com/acidanthera/Lilu), [VirtualSMC](https://github.com/acidanthera/VirtualSMC) (`SMCProcessor`, `SMCBatteryManager`), [AppleALC](https://github.com/acidanthera/AppleALC), [BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM) (`BlueToolFixup`), [NVMeFix](https://github.com/acidanthera/NVMeFix), [RestrictEvents](https://github.com/acidanthera/RestrictEvents), [VoodooPS2](https://github.com/acidanthera/VoodooPS2), [BrightnessKeys](https://github.com/acidanthera/BrightnessKeys)
-* **[laobamac](https://github.com/laobamac)** — [`SimpleHDA`](https://github.com/laobamac/SimpleHDA) & upstream `SimpleMtkBtFw`
-* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw)** — `SimpleMtkBtFw` connac2 & Bluetooth audio patcher
-* **[indygreg / apple-platform-rs](https://github.com/indygreg/apple-platform-rs)** — `rcodesign`
-* **[Alexandred](https://github.com/alexandred)** & **[CoolStar](https://github.com/coolstar)** — `VoodooI2C` & `VoodooGPIO`
-* **[DhinakG / USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & custom port mapping
-* **[hieplpvip](https://github.com/hieplpvip/AsusSMC)** & **[lvs1974](https://github.com/lvs1974/CpuTscSync)** — `AsusSMC` & `CpuTscSync`
-* **[Dortania](https://dortania.github.io/)** — OpenCore Install & ACPI Guides
+* **[jigyanshu-codes](https://github.com/jigyanshu-codes/WTLWireless):** [`WTLWireless`](https://github.com/jigyanshu-codes/WTLWireless) (native MT7902 Wi-Fi), [`SimpleMtkBtFw`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (MT7902 Bluetooth), and X1504ZA verification
+* **[rodgod-rr](https://github.com/rodgod-rr/XeGfx-intel-drivers):** `XeGfx` (`Metal 4`, live GPU %, `XeGfx Setup.app`), `XeGfxWebKit`, and `IntelHybridCores`
+* **[b00t0x](https://github.com/b00t0x/AMFIAnchor):** [`AMFIAnchor`](https://github.com/b00t0x/AMFIAnchor) (AMFI-ON code-signing trust anchor) and pioneering [`WhateverXe`](https://github.com/b00t0x/WhateverXe)
+* **[Acidanthera](https://github.com/acidanthera):** [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg), [Lilu](https://github.com/acidanthera/Lilu), [VirtualSMC](https://github.com/acidanthera/VirtualSMC) (`SMCProcessor`, `SMCBatteryManager`), [AppleALC](https://github.com/acidanthera/AppleALC), [BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM) (`BlueToolFixup`), [NVMeFix](https://github.com/acidanthera/NVMeFix), [RestrictEvents](https://github.com/acidanthera/RestrictEvents), [VoodooPS2](https://github.com/acidanthera/VoodooPS2), [BrightnessKeys](https://github.com/acidanthera/BrightnessKeys)
+* **[laobamac](https://github.com/laobamac):** [`SimpleHDA`](https://github.com/laobamac/SimpleHDA) & upstream `SimpleMtkBtFw`
+* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw):** `SimpleMtkBtFw` connac2 & Bluetooth audio patcher
+* **[indygreg / apple-platform-rs](https://github.com/indygreg/apple-platform-rs):** `rcodesign`
+* **[Alexandred](https://github.com/alexandred)** & **[CoolStar](https://github.com/coolstar):** `VoodooI2C` & `VoodooGPIO`
+* **[DhinakG / USBToolBox](https://github.com/USBToolBox):** `USBToolBox` & custom port mapping
+* **[hieplpvip](https://github.com/hieplpvip/AsusSMC)** & **[lvs1974](https://github.com/lvs1974/CpuTscSync):** `AsusSMC` & `CpuTscSync`
+* **[Dortania](https://dortania.github.io/):** OpenCore Install & ACPI Guides
 
 ---
 
