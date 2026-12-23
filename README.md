@@ -1,30 +1,24 @@
-# ASUS Vivobook 15 (X1504ZA) — Complete macOS OpenCore Guide & EFI
+# ASUS Vivobook 15 (X1504ZA) — Complete macOS OpenCore Guide & Setup
 
-[![macOS](https://img.shields.io/badge/macOS-Tahoe%2026.7.2%20%7C%20Sonoma%2014.x%20%7C%20Sequoia%2015.x-blue?style=for-the-badge&logo=apple)](https://www.apple.com/macos)
+[![macOS](https://img.shields.io/badge/macOS-Tahoe%2026.7.4%20%7C%20Sequoia%2015.x-blue?style=for-the-badge&logo=apple)](https://www.apple.com/macos)
 [![OpenCore](https://img.shields.io/badge/OpenCore-1.0.8-green?style=for-the-badge&logo=codefactor)](https://github.com/acidanthera/OpenCorePkg)
 [![Intel](https://img.shields.io/badge/CPU-Intel%20Core%20i5--1235U%20(Alder%20Lake)-0071C5?style=for-the-badge&logo=intel)](https://www.intel.com)
-[![Graphics](https://img.shields.io/badge/GPU-Intel%20Iris%20Xe%201536MB%20Metal%202-orange?style=for-the-badge&logo=intel)](https://www.intel.com)
+[![Graphics](https://img.shields.io/badge/GPU-Intel%20Iris%20Xe%20Metal%204%20(15360%20MB)-orange?style=for-the-badge&logo=intel)](https://github.com/rodgod-rr/XeGfx-intel-drivers)
+[![AMFI](https://img.shields.io/badge/AMFI-ON%20(AMFIAnchor%200.1.2)-success?style=for-the-badge)](https://github.com/b00t0x/AMFIAnchor)
 [![Bluetooth](https://img.shields.io/badge/Bluetooth-MT7902%20Working-0082FC?style=for-the-badge&logo=bluetooth)](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)
-[![Audio](https://img.shields.io/badge/Audio-ALC256%20%2B%20USB%20%2B%20BT-success?style=for-the-badge)](#2-glitch-free-audio-internal-speakers-usb-dac--bluetooth)
+[![Wi-Fi](https://img.shields.io/badge/Wi--Fi-MT7902%20(WTLWireless)-success?style=for-the-badge)](#3-mediatek-mt7902-wi-fi--bluetooth)
 
-A verified, actively maintained OpenCore `1.0.8` EFI and technical guide for running **macOS Tahoe (`26.7.2`)**, Sequoia, and Sonoma on the **ASUS Vivobook 15 (`X1504ZA` / `Vivobook_ASUSLaptop X1504ZA_X1504ZA`)** with **12th Gen Intel Core i5-1235U** and **Intel Iris Xe Graphics**.
+A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing toolkit, performance tuning `LaunchDaemon`, and benchmarks for running **macOS Tahoe `26.7.4` (`25G429`)** on the **ASUS Vivobook 15 (`X1504ZA`)** with **12th Gen Intel Core i5-1235U** and **Intel Iris Xe Graphics (`8086:46A8`)**.
 
 > [!NOTE]
-> **Project Status (Nov 2026 Breakthrough):**
-> **Iris Xe 1536 MB Metal 2 acceleration, Internal Speakers + 3.5 mm Headphone Jack (`AppleALC` + `SimpleHDA`), USB DAC audio, MediaTek MT7902 Bluetooth + BT audio, I2C Trackpad, Display Backlight, Battery, and Custom USB Port Mapping are all verified working together on macOS Tahoe 26.7.2!**
-> Native PCIe Wi-Fi (`MediaTek MT7902`) remains under active driver development ([SimpleMtkWlan](https://github.com/jigyanshu-codes/SimpleMtkWlan)), with iPhone/Android USB Tethering working out of the box.
+> **December 2026 Milestone — Full Native Experience on macOS Tahoe 26.7.4:**
+> * **`XeGfx v0.2.1-2` (`Metal 4`)** — `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC).
+> * **`AMFIAnchor 0.1.2` (AMFI 100% ON)** — Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave!).
+> * **`IntelHybridCores 0.5.1`** — Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
+> * **Native MediaTek MT7902 Wi-Fi (`WTLWireless 0.15.0`) & Bluetooth (`SimpleMtkBtFw 1.1.1`).**
 
----
-
-## Screenshots & System Verification
-
-| System Overview & Specs | Iris Xe Metal 2 Graphics Acceleration |
-| :---: | :---: |
-| ![System Overview](Screenshots/01_System_Overview.png) | ![Metal 2 QE/CI](Screenshots/02_GPU_Metal_Acceleration.png) |
-
-| Peripherals & Storage | Full PCIe Device Tree |
-| :---: | :---: |
-| ![Peripherals Overview](Screenshots/03_Peripherals_Overview.png) | ![PCIe Tree](Screenshots/04_PCIe_Devices.png) |
+> [!IMPORTANT]
+> The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.2.1-2` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
 
 ---
 
@@ -32,119 +26,130 @@ A verified, actively maintained OpenCore `1.0.8` EFI and technical guide for run
 
 | Component | Hardware Details | Status | Notes |
 | :--- | :--- | :---: | :--- |
-| **Model** | ASUS Vivobook 15 `X1504ZA` / `Vivobook_ASUSLaptop X1504ZA_X1504ZA` | `Supported` | Motherboard ID: `X1504ZA` |
-| **Processor** | Intel Core i5-1235U (10 Cores: 2P + 8E, Alder Lake-U) | `Working` | Native BIOS 10-thread topology + `CpuTscSync` (`TSC_sync_margin=0 -cputsclock`); `CpuTopologyRebuild` disabled |
-| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | 1536 MB VRAM, Metal 2, Full QE/CI via `WhateverXe v0.7.0` |
+| **Model** | ASUS Vivobook 15 `X1504ZA` | `Supported` | Dual-boot: macOS Tahoe `26.7.4` + Windows 11 |
+| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | `IntelHybridCores 0.5.1` (`P 0x3`, `E 0x3fc`, `25 W` AC PL1, `mode 4`) + `SMCProcessor 1.3.9` |
+| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via `XeGfx v0.2.1-2` |
+| **Security / TCC** | AMFI & macOS 26 TCC Prompts (Mic, Camera, Screen Recording) | `Working` | **AMFI ON** via `b00t0x/AMFIAnchor 0.1.2` + local RSA CA chain |
 | **RAM** | 20 GB DDR4 3200 MHz (4 GB Onboard + 16 GB SO-DIMM) | `Working` | Dual-Channel |
-| **Storage** | 512 GB Samsung PM9B1 NVMe SSD (`MZVL4512HBLU-00BTW`) | `Working` | Managed via `NVMeFix.kext v1.1.4` |
-| **Display** | 15.6" Full HD (1920x1080) 60Hz eDP Panel | `Working` | Native brightness slider & Fn hotkeys |
-| **Trackpad** | ASUS Precision Touchpad `ASUP1200` (`INTC1055` on I2C1 `00:15.1`) | `Working (Polling)` | Smooth cursor & clicks via `VoodooI2C v2.9.1` + `VoodooI2CHID` (`-vi2c-force-polling`) |
-| **Keyboard** | ASUS I8042 PS/2 Keyboard | `Working` | `VoodooPS2Controller v2.3.8` + `BrightnessKeys v1.0.4` + `AsusSMC v1.4.1` |
-| **Audio (Internal)** | Realtek ALC256 (`10EC:0256`) on Intel `8086:51C8` | `Working` | Speakers & 3.5 mm jack via `AppleALC v1.9.8` + `SimpleHDA v1.0.1` (`alcid=41`, in-RAM via Lilu) |
-| **Audio (External)** | USB-C / USB-A DACs & Bluetooth Audio Devices | `Working` | `0` CoreAudio deadlines missed / `0` overloads (`AppleUSBAudio` + `SimpleMtkBtPatcher`) |
-| **Bluetooth** | MediaTek MT7902 USB Bluetooth (AzureWave `13d3:3579`) | `Working` | Scanning, pairing, mic input & A2DP audio via [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) |
-| **Wi-Fi** | MediaTek Wi-Fi 6 MT7902 M.2 PCIe (`14C3:7902`) | `In Progress` | Driver under development ([SimpleMtkWlan](https://github.com/jigyanshu-codes/SimpleMtkWlan)); USB Tethering works out of the box |
-| **Webcam** | ShineTech `USB2.0 HD UVC WebCam` (USB port `HS09`) | `Working` | Native plug-and-play |
-| **USB Ports** | USB-C, USB-A 3.2, USB-A 2.0 + internal BT (`HS10`) & Cam (`HS09`) | `Working` | Custom 10-port `UTBMap.kext` + `USBToolBox v1.2.0` + `XHCI-unsupported v0.9.2` |
-| **Battery / Power** | ASUS Battery & Power Telemetry | `Working` | Accurate readout & AC state via `SMCBatteryManager` + `AsusSMC` |
+| **Storage** | 512 GB Samsung PM9B1 NVMe SSD (`MZVL4512HBLU-00BTW`) | `Working` | `TRIM: Yes`, `NVMeFix`, `-nvmefoff` |
+| **Display** | 15.6" Full HD (1920×1080) 60 Hz eDP Panel | `Working` | Native brightness slider & Fn hotkeys |
+| **HDMI / External** | External Display Output | `Not Yet` | `XeGfxIntelFB` currently exposes 1 head (`debug.xegfx_agdc_maxfb: 1`) |
+| **Trackpad** | ASUS Precision Touchpad `ASUP1200` (`ETPD` / I2C) | `Working` | `VoodooI2C` + `VoodooI2CHID` (`-vi2c-force-polling`), tap-to-click enabled |
+| **Keyboard** | ASUS I8042 PS/2 Keyboard | `Working` | `VoodooPS2Controller` + `BrightnessKeys` + `AsusSMC` |
+| **Audio** | Realtek ALC256 (`10EC:0256`) + USB DAC + Bluetooth Audio | `Working` | `AppleALC` + `SimpleHDA` (`alcid=41`) |
+| **Bluetooth** | MediaTek MT7902 USB Bluetooth (`13d3:3579`) | `Working` | [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) |
+| **Wi-Fi** | MediaTek Wi-Fi 6 MT7902 M.2 PCIe (`14C3:7902`) | `Working` | `WTLWireless 0.15.0` |
+| **Webcam** | ShineTech `USB2.0 HD UVC WebCam` (`HS09`) | `Working` | Native plug-and-play |
+| **USB Ports** | USB-C, USB-A 3.2, USB-A 2.0 + internal BT (`HS10`) & Cam (`HS09`) | `Working` | Custom 10-port `UTBMap.kext` + `USBToolBox` |
+| **Battery / Power** | ASUS Battery & Power Telemetry | `Working` | `SMCBatteryManager` + `AsusSMC`, `pmset -b lowpowermode 0` |
 
 ---
 
-## Key Technical Breakthroughs & Fixes
+## Key Upgrades (Dec 2026 Stack)
 
-### 1. Intel Iris Xe 1536 MB Metal 2 (`WhateverXe v0.7.0`)
-Alder Lake-U integrated graphics (`8086:46A8`) require `WhateverXe.kext v0.7.0` paired with `WhateverXe-Graphics-0.4.0.pkg` in `/Library/Extensions` compiled into `AuxiliaryKernelExtensions.kc`:
-* **Hardware Acceleration:** 1536 MB VRAM allocated, full Metal 2 (`QE/CI`) UI rendering, WebGL/WebGPU acceleration, and hardware video decode.
-* **Native Display Backlight:** `SSDT-PNLF.aml` (`PNLF` → `XNLF` rename) + `AsusSMC.kext` + `BrightnessKeys.kext` provide full macOS Control Center slider and keyboard brightness control.
-* **Strict Dependency Load Order:** `Lilu.kext` (`1.7.3`) → `AppleALC.kext` (`1.9.8`) → `SimpleHDA.kext` (`1.0.1`) → `AMFIPass.kext` (`1.4.1`) → `WhateverXe.kext` (`0.7.0`).
+### 1. Intel Iris Xe `Metal 4` (`rodgod-rr/XeGfx-intel-drivers v0.2.1-2`)
+Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graphics acceleration to macOS Tahoe `26.7.4`:
+* **`Metal 4`** with `15360 MB` dynamic VRAM and live **GPU Utilization %** exposed in `PerformanceStatistics` (works in Activity Monitor, Vorssaint, and TMOG).
+* **Safari GPU Sandbox:** `XeGfxWebKit.kext (1.0.0)` enables native Metal 4 acceleration in Safari.
+* **Brave (`159.1.101.67`, sandbox ON — no `--disable-gpu-sandbox`):**
+  * `GraphiteDawnMetal`, WebGL / WebGL2 / WebGPU = **Yes**
+  * **Hardware Decode (`PWR:Yes`):** H.264 (1080p / 4K), H.265/HEVC (1080p / 4K / Main10), AV1 (1080p / 4K / Main10 HDR), VP9 (Profile 0 1080p/4K & Profile 2 4K HDR)
+  * **Hardware Encode:** H.264 (Baseline / High 1080p), H.265/HEVC (Main 1080p)
+* **Antigravity IDE & Discord:** Full GPU acceleration with sandbox enabled; `XeGfx Setup.app` (`0.2.1-2`) included in `/Applications`.
 
-### 2. Glitch-Free Audio: Internal Speakers, USB DAC & Bluetooth
-Earlier builds suffered severe CoreAudio stalls (~2 seconds of clean playback followed by crackling, cutouts, `273–330 ms` `scheduler_latency`, `Deadline is prior to Start time`, `Audio IO Overload`, and `0xE00002EE` `kIOReturnIsoTooOld` kernel errors) across **all** audio devices — Internal Speakers, Headphones, USB DACs, and Bluetooth.
+> [!WARNING]
+> **Dual Boot-Guard NVRAM Variables:**
+> `XeGfx` uses **two** NVRAM boot guards: `xegfx-boot-starts` and `7C436110-AB2A-4BBB-A880-FE41995C9F82:xeintelfb-starts`. If a fast reboot (< 2 min) or crash drops you into unaccelerated fallback mode, clear **both** before rebooting:
+> ```bash
+> sudo nvram -d xegfx-boot-starts && sudo nvram -d 7C436110-AB2A-4BBB-A880-FE41995C9F82:xeintelfb-starts
+> ```
+> Also avoid running `spindump` or `stackshot` while `XeGfx` is loaded — use `sysctl`, `ps`, `/usr/bin/log`, and `/Library/Logs/DiagnosticReports` instead.
 
-#### A. Root Cause & CPU/TSC Fix
-* Firmware on the X1504ZA boots with 10 threads exposed (`MP services threads 10 (enabled 10)`).
-* Running `CpuTopologyRebuild.kext` (`ctrsmt=off`) together with OpenCore's `force HT enabled` kernel patches created a mismatched topology in XNU (`10` physical vs forced logical expectations), causing CoreAudio's real-time workgroups to wake hundreds of milliseconds past deadlines.
-* **Solution in `config.plist`:**
-  * Disabled `CpuTopologyRebuild.kext` and all 3 `force HT enabled` kernel patches (`Enabled = False`), keeping `Kernel -> Quirks -> ProvideCurrentCpuInfo = True`.
-  * Enabled `CpuTscSync.kext` (`v1.1.3`) with `TSC_sync_margin=0 -cputsclock` in `boot-args`.
-* **Verified Diagnostic Result (`audio_diag_report-6.txt`):** `Deadline prior to Start time: 0`, `Audio IO Overload: 0`, `Safety Violations: 0`, `PLAYBACK_TIME_MS: 1466.51 ms`.
+### 2. AMFI **100% ON** with `AMFIAnchor 0.1.2` (Fixes Microphone & TCC on macOS 26!)
+* **Problem:** On macOS Tahoe 26, booting with `amfi_get_out_of_my_way=1` causes `tccd` to silently reject **new** TCC prompts (`CS_PLATFORM_BINARY set but not AppleSigned; prompt policy is Deny`), blocking microphone access in Discord and other apps system-wide.
+* **Fix:** Using **[`b00t0x/AMFIAnchor` (`0.1.2`)](https://github.com/b00t0x/AMFIAnchor)**, you generate your own private local RSA signing chain and re-sign `XeGfx`'s user-space driver binaries so macOS trusts them **with AMFI completely enabled**.
+* **Verified live in `TCC.db`:** Native macOS microphone prompt popped in Discord 2.0 (`com.hnc.Discord`) and Brave (`com.brave.Browser`) — both allowed and working!
 
-#### B. Internal Speakers & 3.5 mm Jack on macOS Tahoe (`AppleALC` + `SimpleHDA`)
-* Because Apple removed `AppleHDA.kext` starting in macOS Tahoe, [`SimpleHDA.kext`](https://github.com/laobamac/SimpleHDA) (`v1.0.1`) injects and restores the AppleHDA stack **strictly in RAM via OpenCore & Lilu** (`DisableLinkeditJettison = True`).
-* **Why This Never Breaks Iris Xe Graphics:** Unlike legacy `HDAUniversal.kext` or `VoodooHDA.kext` installed to `/Library/Extensions` (which trigger `kmutil` rebuilds and hijack `8086:51C8`), `SimpleHDA.kext` writes nothing to macOS's disk or `AuxKC`.
-* **Audio Properties:**
-  * `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x1f,0x3)`: `layout-id` = `<29000000>` (`41`)
-  * `boot-args`: `alcid=41 shda-lang=en` (adds clean English device labels)
-* **Usage Note (`alcid=41`):** In **System Settings → Sound → Output**, `alcid=41` lists **`Built-in Speaker`** and **`Built-in Headphone`** as separate output entries. Select `Built-in Speaker` for internal speakers, or `Built-in Headphone` when using the 3.5 mm jack. *(If you prefer automatic jack switching on a single `Built-in Output` device, you can test changing `alcid=41` to `alcid=13` in `boot-args`.)*
-
-### 3. MediaTek MT7902 Bluetooth (`13d3:3579`)
-MediaTek MT7902 USB Bluetooth works natively with Bluetooth audio output, mic input, scanning, and pairing:
-* **Kexts (`Kernel -> Add` order):** `BlueToolFixup.kext` (`2.7.2`) → `SimpleMtkBtFw.kext` (`1.1.1`) → `SimpleMtkBtPatcher.kext` (`1.1.1`) Mod from [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1).
-* **NVRAM (`7C436110-AB2A-4BBB-A880-FE41995C9F82`):** `bluetoothInternalControllerInfo` (`14` zero bytes) and `bluetoothExternalDongleFailed` (`00`) present in both `Add` and `Delete`.
-* **Boot Flags:** `-btlfxboardid -btlfxallowanyaddr` in `boot-args`.
-
-### 4. Wi-Fi Workaround (MT7902 PCIe `14C3:7902`)
-* The internal **MediaTek MT7902 PCIe Wi-Fi** card is disabled cleanly in ACPI (`SSDT-Disable_Network_RP07.aml`) while the open-source macOS driver is being developed at [SimpleMtkWlan](https://github.com/jigyanshu-codes/SimpleMtkWlan).
-* **Zero-Cost Daily Option:** iPhone or Android **USB Tethering** works immediately out of the box (pair with [`Utilities/fix_tethering.sh`](Utilities/fix_tethering.sh) if hotspot drops on phone lock).
-* **Hardware Upgrade Option:** Swapping the M.2 2230 card to an Intel `AX200 / AX201 / AX210` (`AirportItlwm`/`itlwm`) or Broadcom `BCM94360NG` enables onboard Wi-Fi.
-
----
-
-## Post-Installation: Intel Iris Xe 1536 MB Acceleration Restorer
-
-After installing macOS (or if macOS ever falls back to **Intel Iris Xe Graphics 7 MB** VESA mode), run our automated script to install/rebuild `WhateverXe-Graphics-0.4.0` into `AuxiliaryKernelExtensions.kc`:
-
-```bash
-sudo ./Utilities/activate_acceleration.sh
-```
-*(Or double-click [`Utilities/Restore_1536MB_Acceleration.command`](Utilities/Restore_1536MB_Acceleration.command) in Finder.)*
-
-### What `activate_acceleration.sh` Automates
-1. Purges any conflicting `/Library/Extensions` audio kexts (`HDAUniversal.kext`, `VoodooHDA.kext`, `AppleHDADisabler.kext`).
-2. Clears macOS extension staging (`kmutil clear-staging`).
-3. Locates or downloads `WhateverXe-Graphics-0.4.0.pkg` and validates `/Library/Extensions/AppleIntelTGL*` + `/Library/GPUBundles`.
-4. Enforces `root:wheel` `755` permissions, clears quarantine attributes (`xattr -cr`), and disables `AllowOnePassMetalScaling` in `CoreMedia.plist`.
-5. Builds `/Library/KernelCollections/AuxiliaryKernelExtensions.kc` via `kmutil create -n aux --allow-missing-kdk --no-authentication`.
-
+#### Reusable Setup Scripts (`Utilities/amfianchor/`)
 > [!CAUTION]
-> ### CRITICAL: Avoid The "System Settings Trap"
-> When `activate_acceleration.sh` completes, macOS may show *"System Extension Blocked"*.
->
-> 1. **DO NOT open System Settings → Privacy & Security!**
-> 2. **DO NOT click 'Allow' or 'Restart' inside System Settings!**
->
-> Clicking Restart inside System Settings runs macOS's `kmutil rebuild` **without** `--allow-missing-kdk`, wiping your Iris Xe drivers back to 7 MB VESA mode.
->
-> **Safe Reboot:** Press **`[Enter]`** directly in the Terminal script prompt → press **Spacebar → Reset NVRAM** once at the OpenCore picker → boot macOS normally.
+> **Never commit or share `~/xegfx-amfi-signing/`** — those are your private signing keys. `.gitignore` already excludes `*.key.pem`, `*.cert.pem`, `*.csr.pem`, `*.srl`, and `xegfx-amfi-signing/`.
+
+1. **One-time CA & codeless anchor kext generation:**
+   ```bash
+   bash Utilities/amfianchor/setup-ca.sh
+   ```
+   This downloads `AMFIAnchor 0.1.2` + `rcodesign 0.29.0`, generates your private RSA chain in `~/xegfx-amfi-signing/`, and builds `XeGfxLocalAnchor.kext`.
+2. **Add both kexts to `EFI/OC/Kexts/`** right after `Lilu.kext` (`MinKernel: 20.0.0`, `MaxKernel: 25.99.99`):
+   * `AMFIAnchor.kext`
+   * `XeGfxLocalAnchor.kext` (`ExecutablePath` = empty string)
+3. **Re-sign `XeGfx` driver bundles** (backs up `/Library/GPUBundles` to `~/Desktop/` first):
+   ```bash
+   bash Utilities/amfianchor/resign-xegfx.sh
+   ```
+   *(Run `resign-xegfx.sh` again after every `XeGfx` update.)*
+4. **Verify after reboot #1** (still with `amfi_get_out_of_my_way=1`):
+   ```bash
+   ioreg -r -c AMFIAnchor -l | grep -E "InstallStatus|AnchorReady|AnchorCount|RejectedAnchors"
+   ```
+   Expect `InstallStatus = 1`, `AnchorReady = 1`, `AnchorCount = 1`, `RejectedAnchors = 0`.
+5. **Only after confirming `InstallStatus = 1`**, remove `amfi_get_out_of_my_way=1` from `boot-args` and reboot. Test on a USB EFI first!
+
+### 3. MediaTek MT7902 Wi-Fi & Bluetooth
+* **Wi-Fi (`14C3:7902`):** Working natively via `WTLWireless 0.15.0`.
+* **Bluetooth (`13d3:3579`):** Working via `BlueToolFixup` + [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (`-btlfxboardid -btlfxallowanyaddr`).
+
+### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
+* **`CpuTopologyRebuild.kext` is kept disabled** — it caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114–118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
+* **`IntelHybridCores 0.5.1`** replaces it with **zero panics**, unlocking:
+  * `debug.hc_pl1=15,25` — `15 W` on battery, **`25 W` on AC** (`MMIO PL1` unlocked, ASUS `cTDP L2 = 28 W`, **+67%** over the 15 W BIOS cap)
+  * `debug.hc_mode=4` — strict Apple Silicon-style E-core background isolation
+* **`SMCProcessor 1.3.9`** adds live CPU temperature and wattage telemetry.
+* **Locked GPU tuning:**
+  * `debug.xegfx_freq_min=1200` (full `RP0 1200 MHz` floor; use `1000` for quieter fan)
+  * `debug.xegfx_vm_pool=512` (512 MB page pool; dropped `pool_new` misses from `43%` → `5%`)
+
+Install the safe `stage == 7`-guarded LaunchDaemon from [`Utilities/amfianchor/`](Utilities/amfianchor/):
+```bash
+sudo cp Utilities/amfianchor/xegfx-tune.sh /usr/local/bin/xegfx-tune.sh
+sudo chmod 755 /usr/local/bin/xegfx-tune.sh
+sudo cp Utilities/amfianchor/local.xegfx.tune.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/local.xegfx.tune.plist
+sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
+```
 
 ---
 
-## Installation & Setup Guide
+## Verified Benchmarks (`mtlbench` Progression)
 
-### 1. BIOS Settings (F2)
-* **Disable:** Secure Boot, Fast Boot, Intel VMD / RAID (`VMD Configuration` → `Disabled` / AHCI).
-* **Enable:** Intel Virtualization Technology (`VT-x`).
-
-### 2. Generate Unique SMBIOS Before Booting (`MacBookPro16,2`)
-> [!IMPORTANT]
-> The [`EFI/OC/config.plist`](EFI/OC/config.plist) in this repository contains sanitized placeholder serial numbers (`C02000000000`). Generate your own unique SMBIOS values before signing into Apple ID / iCloud!
-
-Use **[GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)** for **`MacBookPro16,2`** (see [`Utilities/generate_smbios.md`](Utilities/generate_smbios.md)) and update `PlatformInfo -> Generic` (`SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM`) in ProperTree.
-
-### 3. Deploy to USB & Boot
-1. Copy the [`EFI/`](EFI/) folder from this repository to the root of your FAT32 EFI partition (test on a USB drive first before touching your internal SSD!).
-2. **Never delete or overwrite `EFI/Microsoft` on your internal NVMe SSD** when dual-booting Windows.
-3. Boot via **Esc** → select USB UEFI → press **Spacebar → Reset NVRAM** on first boot → boot macOS.
+| Configuration | `draw` avg | `blit` avg | `clear` avg | `eb lookup` | `eb submit` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `XeGfx v0.1.4` (defaults) | `6.72 ms` | — | — | — | — |
+| `XeGfx v0.1.6` (`1200 MHz`, `512 MB` pool) | `4.09 ms` | `2.95 ms` | `11.22 ms` | `293 µs` | `72 µs` |
+| `XeGfx v0.2.1-2` + `IHC 0.5.1` (`mode 2`) | **`3.24 ms`** (2.1× faster) | `2.99 ms` | **`4.22 ms`** | **`208 µs`** (`0.08%` slow) | **`58 µs`** (`0` slow, 4.1× faster) |
+| `XeGfx v0.2.1-2` + `IHC 0.5.1` (**`25 W` PL1, `mode 4`**) | `3.71 ms` | **`2.78 ms`** (`max 3.19`) | `5.49 ms` | — | — |
 
 ---
 
-## Post-Installation Utilities
+## Screenshots (Baseline Archive)
 
-Bundled in [`Utilities/`](Utilities/) (all Unix LF line endings):
-* [`activate_acceleration.sh`](Utilities/activate_acceleration.sh) & [`Restore_1536MB_Acceleration.command`](Utilities/Restore_1536MB_Acceleration.command) — Installs/restores 1536 MB Iris Xe Metal 2 `AuxKC` cleanly.
-* [`fix_tethering.sh`](Utilities/fix_tethering.sh) — Restarts `usbmuxd` and cycles the iPhone USB Ethernet interface without rebooting.
-* [`optimize_power.sh`](Utilities/optimize_power.sh) — Configures `pmset` (disables hibernation/sleepimage to keep USB peripherals stable).
-* [`generate_smbios.md`](Utilities/generate_smbios.md) — Step-by-step GenSMBIOS guide for `MacBookPro16,2`.
+| System Overview & Specs | Iris Xe Graphics Acceleration |
+| :---: | :---: |
+| ![System Overview](Screenshots/01_System_Overview.png) | ![Metal Acceleration](Screenshots/02_GPU_Metal_Acceleration.png) |
+
+| Peripherals & Storage | Full PCIe Device Tree |
+| :---: | :---: |
+| ![Peripherals Overview](Screenshots/03_Peripherals_Overview.png) | ![PCIe Tree](Screenshots/04_PCIe_Devices.png) |
+
+---
+
+## Installation & Safety Notes
+
+1. **BIOS Settings (`F2`):** Disable Secure Boot, Fast Boot, and Intel VMD/RAID (`AHCI`); enable `VT-x`.
+2. **Generate Unique SMBIOS (`MacBookPro16,2`):** The included [`EFI/OC/config.plist`](EFI/OC/config.plist) uses sanitized placeholders (`C02000000000`). Generate unique values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) (see [`Utilities/generate_smbios.md`](Utilities/generate_smbios.md)).
+3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows 11.
+4. **Keep macOS Automatic Updates disabled** (`AutomaticDownload` / `AutomaticCheckEnabled` = `false`) so background updates don't interrupt your EFI.
+5. **Known quirk:** If YouTube audio in Brave occasionally drops out or sounds robotic after resuming, mute/unmute the Brave tab (caused by `coreaudiod` buffer/sample-rate mismatch between apps like Vorssaint and Brave).
+6. **Legacy `WhateverXe` baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
 
 ---
 
@@ -152,54 +157,21 @@ Bundled in [`Utilities/`](Utilities/) (all Unix LF line endings):
 
 ```text
 ├── EFI/
-│   ├── BOOT/
-│   │   └── BOOTx64.efi                         # OpenCore 1.0.8 UEFI Bootloader
-│   └── OC/
-│       ├── ACPI/
-│       │   ├── DSDT.aml                        # Patched DSDT (GPI0 INTC1055, I2C timings)
-│       │   ├── SSDT-ALS0.aml                   # Ambient Light Sensor dummy
-│       │   ├── SSDT-Disable_Network_RP07.aml   # Disables unsupported MT7902 PCIe Wi-Fi slot
-│       │   ├── SSDT-EC.aml                     # Embedded Controller fix
-│       │   ├── SSDT-GPI0.aml                   # GPIO controller enablement
-│       │   ├── SSDT-HPET.aml                   # Included (Disabled in config.plist)
-│       │   ├── SSDT-MCHC.aml                   # SMBus / Memory controller
-│       │   ├── SSDT-PLUG-ALT.aml               # Alder Lake CPU power management
-│       │   ├── SSDT-PNLF.aml                   # Internal eDP backlight control
-│       │   ├── SSDT-RMNE.aml                   # NullEthernet built-in en0
-│       │   ├── SSDT-RTCAWAC.aml                # System clock (AWAC/RTC) fix
-│       │   ├── SSDT-SBUS.aml                   # SMBus device properties
-│       │   ├── SSDT-USB-Reset.aml              # RHUB USB reset
-│       │   ├── SSDT-USBX.aml                   # USB power properties
-│       │   └── SSDT-XOSI.aml                   # _OSI Windows simulation
-│       ├── Drivers/                            # OpenRuntime, HfsPlus, ResetNvramEntry, OpenCanopy
-│       ├── Kexts/
-│       │   ├── Lilu.kext                       # v1.7.3 — Base kernel patcher
-│       │   ├── AppleALC.kext                   # v1.9.8 — Realtek ALC256 codec (alcid=41)
-│       │   ├── SimpleHDA.kext                  # v1.0.1 — In-RAM AppleHDA restoration on Tahoe
-│       │   ├── AMFIPass.kext                   # v1.4.1 — AMFI compatibility for WhateverXe
-│       │   ├── WhateverXe.kext                 # v0.7.0 — Patched Iris Xe Metal 2 driver
-│       │   ├── BlueToolFixup.kext              # v2.7.2 — macOS Bluetooth stack fixup
-│       │   ├── SimpleMtkBtFw.kext              # v1.1.1 — MediaTek MT7902 firmware loader
-│       │   ├── SimpleMtkBtPatcher.kext         # v1.1.1 — MediaTek Bluetoothd/Audio patcher
-│       │   ├── VirtualSMC.kext                 # v1.3.9 — SMC emulator
-│       │   ├── AsusSMC.kext                    # v1.4.1 — ASUS laptop Fn & fan controls
-│       │   ├── SMCBatteryManager.kext          # v1.3.9 — Battery telemetry
-│       │   ├── BrightnessKeys.kext             # v1.0.4 — Native brightness hotkeys
-│       │   ├── CpuTscSync.kext                 # v1.1.3 — TSC sync across P/E cores
-│       │   ├── CpuTopologyRebuild.kext         # Disabled in config.plist (see Audio Fix)
-│       │   ├── NVMeFix.kext                    # v1.1.4 — NVMe power management
-│       │   ├── NullEthernet.kext               # v1.0.6 — Built-in en0 for Apple services
-│       │   ├── RestrictEvents.kext             # v1.1.7 — Platform/CPU restriction patches
-│       │   ├── USBToolBox.kext                 # v1.2.0 — Custom USB mapping engine
-│       │   ├── UTBMap.kext                     # v1.0 — X1504ZA 10-port USB map (UTBDefault disabled)
-│       │   ├── VoodooI2C.kext                  # v2.9.1 — Alder Lake I2C bus driver
-│       │   ├── VoodooI2CHID.kext               # I2C HID touchpad driver (polling mode)
-│       │   ├── VoodooPS2Controller.kext        # v2.3.8 — Built-in PS/2 keyboard
-│       │   └── XHCI-unsupported.kext           # v0.9.2 — Alder Lake-P XHCI 8086:51ED matching
-│       ├── Resources/                          # OpenCanopy GoldenGate theme & resources
-│       └── config.plist                        # OpenCore 1.0.8 config (sanitized SMBIOS)
+│   ├── BOOT/BOOTx64.efi                        # OpenCore 1.0.8 UEFI Bootloader
+│   └── OC/                                     # Baseline OpenCore 1.0.8 config (sanitized SMBIOS)
 ├── Screenshots/                                # System proof screenshots
-├── Utilities/                                  # Post-install & recovery scripts
+├── Utilities/
+│   ├── amfianchor/
+│   │   ├── setup-ca.sh                         # Generate private local CA + XeGfxLocalAnchor.kext
+│   │   ├── resign-xegfx.sh                     # Re-sign XeGfx bundles with rcodesign
+│   │   ├── xegfx-tune.sh                       # stage == 7-guarded GPU/IHC tuning script
+│   │   └── local.xegfx.tune.plist              # LaunchDaemon plist for xegfx-tune.sh
+│   ├── activate_acceleration.sh                # Legacy WhateverXe AuxKC helper
+│   ├── Restore_1536MB_Acceleration.command     # Legacy Finder launcher
+│   ├── fix_tethering.sh                        # Restart usbmuxd / iPhone USB Ethernet
+│   ├── optimize_power.sh                       # pmset helper
+│   └── generate_smbios.md                      # GenSMBIOS guide
+├── .gitignore                                  # Blocks private keys, certs, backups, archives
 └── README.md                                   # Documentation
 ```
 
@@ -207,18 +179,17 @@ Bundled in [`Utilities/`](Utilities/) (all Unix LF line endings):
 
 ## Credits & Acknowledgements
 
-* **[Acidanthera](https://github.com/acidanthera)** — OpenCorePkg, Lilu, VirtualSMC, AppleALC, BrcmPatchRAM (`BlueToolFixup`), NVMeFix, RestrictEvents, VoodooPS2, BrightnessKeys
-* **[WhateverXe Team (`b00t0x`)](https://github.com/b00t0x/WhateverXe)** — Pioneering Intel Iris Xe graphics acceleration on macOS
-* **[laobamac](https://github.com/laobamac)** — `SimpleHDA` (`cn.laobamac.SimpleHDA`) & upstream `SimpleMtkBtFw`
-* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw)** — `SimpleMtkBtFw` connac2 improvements & AirPods/BT audio patcher
-* **[jigyanshu-codes](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)** — MediaTek MT7902 (`0x7902` / `13d3:3579`) firmware support, X1504ZA Alder Lake CoreAudio timing fix, and end-to-end verification
+* **[rodgod-rr](https://github.com/rodgod-rr/XeGfx-intel-drivers)** — `XeGfx` (`Metal 4`, live GPU %, `XeGfx Setup.app`), `XeGfxWebKit`, and `IntelHybridCores`
+* **[b00t0x](https://github.com/b00t0x/AMFIAnchor)** — `AMFIAnchor` (AMFI-ON code-signing trust anchor) and pioneering `WhateverXe`
+* **[Acidanthera](https://github.com/acidanthera)** — OpenCorePkg, Lilu, VirtualSMC (`SMCProcessor`, `SMCBatteryManager`), AppleALC, `BlueToolFixup`, NVMeFix, RestrictEvents, VoodooPS2, BrightnessKeys
+* **[laobamac](https://github.com/laobamac)** — `SimpleHDA` & upstream `SimpleMtkBtFw`
+* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw)** & **[jigyanshu-codes](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)** — MediaTek MT7902 Bluetooth support & X1504ZA verification
+* **[indygreg / apple-platform-rs](https://github.com/indygreg/apple-platform-rs)** — `rcodesign`
 * **[Alexandred](https://github.com/alexandred)** & **[CoolStar](https://github.com/coolstar)** — `VoodooI2C` & `VoodooGPIO`
 * **[DhinakG / USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & custom port mapping
 * **[hieplpvip](https://github.com/hieplpvip/AsusSMC)** & **[lvs1974](https://github.com/lvs1974/CpuTscSync)** — `AsusSMC` & `CpuTscSync`
 * **[Dortania](https://dortania.github.io/)** — OpenCore Install & ACPI Guides
-* **[Belugaa_01](https://www.reddit.com/user/Belugaa_01/)** — Initial Alder Lake-U WhateverXe offset discovery
 
 ---
 
-### Community & Support
-If this repository helped you get your ASUS Vivobook or Alder Lake laptop running macOS smoothly with Metal 2 graphics, speakers, and MT7902 Bluetooth, please leave a Star on GitHub!
+If this guide or the `AMFIAnchor` signing scripts helped you get your ASUS Vivobook or Alder Lake laptop running macOS Tahoe cleanly, please leave a Star on GitHub!

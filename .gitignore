@@ -1,0 +1,16 @@
+# Never commit private keys, certificates, or local signing chains
+*.key.pem
+*.cert.pem
+*.csr.pem
+*.srl
+*.pfx
+*.p12
+xegfx-amfi-signing/
+
+# OS / build junk
+.DS_Store
+._*
+*.bak
+*.backup*
+*.zip
+*.tar.gz
