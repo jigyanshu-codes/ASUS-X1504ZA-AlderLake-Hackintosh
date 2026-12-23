@@ -51,10 +51,10 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graphics acceleration to macOS Tahoe `26.7.4`:
 * **`Metal 4`** with `15360 MB` dynamic VRAM and live **GPU Utilization %** exposed in `PerformanceStatistics` (works in Activity Monitor, Vorssaint, and TMOG).
 * **Safari GPU Sandbox:** `XeGfxWebKit.kext (1.0.0)` enables native Metal 4 acceleration in Safari.
-* **Brave (`159.1.101.67`, sandbox ON — no `--disable-gpu-sandbox`):**
-  * `GraphiteDawnMetal`, WebGL / WebGL2 / WebGPU = **Yes**
-  * **Hardware Decode (`PWR:Yes`):** H.264 (1080p / 4K), H.265/HEVC (1080p / 4K / Main10), AV1 (1080p / 4K / Main10 HDR), VP9 (Profile 0 1080p/4K & Profile 2 4K HDR)
-  * **Hardware Encode:** H.264 (Baseline / High 1080p), H.265/HEVC (Main 1080p)
+* **Brave (`159.x`, `Sandboxed: true` — no `--disable-gpu-sandbox`, `0` GPU crashes):**
+  * `GraphiteDawnMetal`, WebGL / WebGL2 / WebGPU = **Hardware accelerated**
+  * **Hardware Decode (`PWR:Yes`):** H.264 / VP9 Profile 0 & 2 HDR (up to `4096×4096`), H.265/HEVC Main & Main10 / AV1 Main10 HDR (up to `8192×8192`)
+  * **Hardware Encode:** H.264 (Baseline / Main / High) & H.265/HEVC Main (up to `4096×2304` / `120 fps`)
 * **Antigravity IDE & Discord:** Full GPU acceleration with sandbox enabled; `XeGfx Setup.app` (`0.2.1-2`) included in `/Applications`.
 
 > [!WARNING]
@@ -130,15 +130,19 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 
 ---
 
-## Screenshots (Baseline Archive)
+## Screenshots (macOS Tahoe 26.7.4)
 
-| System Overview & Specs | Iris Xe Graphics Acceleration |
+| About This Mac (Serial Redacted) | System Information — Iris Xe `Metal 4` |
 | :---: | :---: |
-| ![System Overview](Screenshots/01_System_Overview.png) | ![Metal Acceleration](Screenshots/02_GPU_Metal_Acceleration.png) |
+| ![About This Mac](Screenshots/01_About_This_Mac.png) | ![Graphics Metal 4](Screenshots/02_Graphics_Metal4.jpg) |
 
-| Peripherals & Storage | Full PCIe Device Tree |
+| TMOG — Hybrid P/E CPU Scheduling | TMOG — Live GPU Utilization % |
 | :---: | :---: |
-| ![Peripherals Overview](Screenshots/03_Peripherals_Overview.png) | ![PCIe Tree](Screenshots/04_PCIe_Devices.png) |
+| ![TMOG CPU](Screenshots/03_TMOG_CPU_Hybrid.jpg) | ![TMOG GPU](Screenshots/05_TMOG_GPU_Utilization.jpg) |
+
+| TMOG — 20 GB Memory (0 B Swap) |
+| :---: |
+| ![TMOG Memory](Screenshots/04_TMOG_Memory.jpg) |
 
 ---
 
