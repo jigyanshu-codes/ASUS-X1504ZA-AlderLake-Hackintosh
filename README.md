@@ -16,6 +16,7 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 > * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave).
 > * **`IntelHybridCores 0.5.1`:** Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
 > * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
+* **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix) + [`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire):** Smoother macOS Tahoe Liquid Glass / WindowServer animations (Mission Control, App Exposé, space swipes, Genie minimize, live resize) purely in RAM via Lilu.
 
 > [!IMPORTANT]
 > The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.2.1-2` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
@@ -117,6 +118,11 @@ sudo chown root:wheel /Library/LaunchDaemons/local.xegfx.tune.plist
 sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 ```
 
+### 5. Liquid Glass & WindowServer Smoothness (`CASyncFix 0.9.0` + `SharedCacheWire 0.1.1`)
+* Tested on macOS Tahoe `26.7.4` (`25G429`) alongside `XeGfx v0.2.1-2`, `AMFIAnchor 0.1.2`, and `IntelHybridCores 0.5.1`.
+* **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix)** (load right after `Lilu.kext`, `MinKernel: 25.0.0`) removes QuartzCore's periodic `waitUntilCompleted` CPU stall (`finish_every = 128`), raises `flush_every` to `256`, and flattens glass windows during whole-window animations. Reversible with `-casynccoff`.
+* **[`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire)** (load **last** in `Kernel -> Add`, ~4.5 MB RAM) keeps patched dyld shared cache pages wired to avoid `SIGBUS` crashes under memory pressure.
+
 ---
 
 ## Verified Benchmarks (`mtlbench` Progression)
@@ -196,6 +202,7 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 * **[Alexandred](https://github.com/alexandred)** & **[CoolStar](https://github.com/coolstar):** `VoodooI2C` & `VoodooGPIO`
 * **[DhinakG / USBToolBox](https://github.com/USBToolBox):** `USBToolBox` & custom port mapping
 * **[hieplpvip](https://github.com/hieplpvip/AsusSMC)** & **[lvs1974](https://github.com/lvs1974/CpuTscSync):** `AsusSMC` & `CpuTscSync`
+* **[trungkiengrxer](https://github.com/trungkiengrxer/CASyncFix):** [`CASyncFix`](https://github.com/trungkiengrxer/CASyncFix) & [`SharedCacheWire`](https://github.com/trungkiengrxer/SharedCacheWire) (Tahoe Liquid Glass / WindowServer smoothness)
 * **[Dortania](https://dortania.github.io/):** OpenCore Install & ACPI Guides
 
 ---
