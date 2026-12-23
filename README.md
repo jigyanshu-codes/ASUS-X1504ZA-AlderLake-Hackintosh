@@ -6,7 +6,7 @@
 [![Graphics](https://img.shields.io/badge/GPU-Intel%20Iris%20Xe%20Metal%204%20(15360%20MB)-orange?style=for-the-badge&logo=intel)](https://github.com/rodgod-rr/XeGfx-intel-drivers)
 [![AMFI](https://img.shields.io/badge/AMFI-ON%20(AMFIAnchor%200.1.2)-success?style=for-the-badge)](https://github.com/b00t0x/AMFIAnchor)
 [![Bluetooth](https://img.shields.io/badge/Bluetooth-MT7902%20Working-0082FC?style=for-the-badge&logo=bluetooth)](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)
-[![Wi-Fi](https://img.shields.io/badge/Wi--Fi-MT7902%20(WTLWireless)-success?style=for-the-badge)](#3-mediatek-mt7902-wi-fi--bluetooth)
+[![Wi-Fi](https://img.shields.io/badge/Wi--Fi-MT7902%20(WTLWireless)-success?style=for-the-badge)](https://github.com/jigyanshu-codes/WTLWireless)
 
 A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing toolkit, performance tuning `LaunchDaemon`, and benchmarks for running **macOS Tahoe `26.7.4` (`25G429`)** on the **ASUS Vivobook 15 (`X1504ZA`)** with **12th Gen Intel Core i5-1235U** and **Intel Iris Xe Graphics (`8086:46A8`)**.
 
@@ -15,7 +15,7 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 > * **`XeGfx v0.2.1-2` (`Metal 4`)** — `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC).
 > * **`AMFIAnchor 0.1.2` (AMFI 100% ON)** — Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave!).
 > * **`IntelHybridCores 0.5.1`** — Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
-> * **Native MediaTek MT7902 Wi-Fi (`WTLWireless 0.15.0`) & Bluetooth (`SimpleMtkBtFw 1.1.1`).**
+> * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
 
 > [!IMPORTANT]
 > The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.2.1-2` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
@@ -38,7 +38,7 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 | **Keyboard** | ASUS I8042 PS/2 Keyboard | `Working` | `VoodooPS2Controller` + `BrightnessKeys` + `AsusSMC` |
 | **Audio** | Realtek ALC256 (`10EC:0256`) + USB DAC + Bluetooth Audio | `Working` | `AppleALC` + `SimpleHDA` (`alcid=41`) |
 | **Bluetooth** | MediaTek MT7902 USB Bluetooth (`13d3:3579`) | `Working` | [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) |
-| **Wi-Fi** | MediaTek Wi-Fi 6 MT7902 M.2 PCIe (`14C3:7902`) | `Working` | `WTLWireless 0.15.0` |
+| **Wi-Fi** | MediaTek Wi-Fi 6 MT7902 M.2 PCIe (`14C3:7902`) | `Working` | [`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless) |
 | **Webcam** | ShineTech `USB2.0 HD UVC WebCam` (`HS09`) | `Working` | Native plug-and-play |
 | **USB Ports** | USB-C, USB-A 3.2, USB-A 2.0 + internal BT (`HS10`) & Cam (`HS09`) | `Working` | Custom 10-port `UTBMap.kext` + `USBToolBox` |
 | **Battery / Power** | ASUS Battery & Power Telemetry | `Working` | `SMCBatteryManager` + `AsusSMC`, `pmset -b lowpowermode 0` |
@@ -95,7 +95,7 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graph
 5. **Only after confirming `InstallStatus = 1`**, remove `amfi_get_out_of_my_way=1` from `boot-args` and reboot. Test on a USB EFI first!
 
 ### 3. MediaTek MT7902 Wi-Fi & Bluetooth
-* **Wi-Fi (`14C3:7902`):** Working natively via `WTLWireless 0.15.0`.
+* **Wi-Fi (`14C3:7902`):** Working natively via [`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless).
 * **Bluetooth (`13d3:3579`):** Working via `BlueToolFixup` + [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (`-btlfxboardid -btlfxallowanyaddr`).
 
 ### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
