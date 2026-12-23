@@ -144,6 +144,9 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 | :---: |
 | ![TMOG Memory](Screenshots/04_TMOG_Memory.jpg) |
 
+> [!TIP]
+> Don't be confused by **`2.5 GHz Apple M4`** in About This Mac — that's just cosmetic via [`RestrictEvents`](https://github.com/acidanthera/RestrictEvents) (`revcpuname = Apple M4`, `revpatch=sbvmm,cpuname`). The actual CPU is the **Intel Core i5-1235U** (10 cores: 2P + 8E).
+
 ---
 
 ## Installation & Safety Notes
