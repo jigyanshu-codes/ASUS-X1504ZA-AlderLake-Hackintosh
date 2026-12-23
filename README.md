@@ -153,7 +153,7 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 
 1. **BIOS Settings (`F2`):** Disable Secure Boot, Fast Boot, and Intel VMD/RAID (`AHCI`); enable `VT-x`.
 2. **Generate Unique SMBIOS (`MacBookPro16,2`):** The included [`EFI/OC/config.plist`](EFI/OC/config.plist) uses sanitized placeholders (`C02000000000`). Generate unique values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) (see [`Utilities/generate_smbios.md`](Utilities/generate_smbios.md)).
-3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows 11.
+3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows.
 4. **Keep macOS Automatic Updates disabled** (`AutomaticDownload` / `AutomaticCheckEnabled` = `false`) so background updates don't interrupt your EFI.
 5. **Known quirk:** If YouTube audio in Brave occasionally drops out or sounds robotic after resuming, mute/unmute the Brave tab (caused by `coreaudiod` buffer/sample-rate mismatch between apps like Vorssaint and Brave).
 6. **Legacy [`WhateverXe`](https://github.com/b00t0x/WhateverXe) baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
