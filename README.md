@@ -27,21 +27,21 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 | Component | Hardware Details | Status | Notes |
 | :--- | :--- | :---: | :--- |
 | **Model** | ASUS Vivobook 15 `X1504ZA` | `Supported` | Dual-boot: macOS Tahoe `26.7.4` + Windows 11 |
-| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | `IntelHybridCores 0.5.1` (`P 0x3`, `E 0x3fc`, `25 W` AC PL1, `mode 4`) + `SMCProcessor 1.3.9` |
-| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via `XeGfx v0.2.1-2` |
-| **Security / TCC** | AMFI & macOS 26 TCC Prompts (Mic, Camera, Screen Recording) | `Working` | **AMFI ON** via `b00t0x/AMFIAnchor 0.1.2` + local RSA CA chain |
+| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | [`IntelHybridCores 0.5.1`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`P 0x3`, `E 0x3fc`, `25 W` AC PL1, `mode 4`) + [`SMCProcessor 1.3.9`](https://github.com/acidanthera/VirtualSMC) |
+| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via [`XeGfx v0.2.1-2`](https://github.com/rodgod-rr/XeGfx-intel-drivers) |
+| **Security / TCC** | AMFI & macOS 26 TCC Prompts (Mic, Camera, Screen Recording) | `Working` | **AMFI ON** via [`b00t0x/AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor) + local RSA CA chain |
 | **RAM** | 20 GB DDR4 3200 MHz (4 GB Onboard + 16 GB SO-DIMM) | `Working` | Dual-Channel |
-| **Storage** | 512 GB Samsung PM9B1 NVMe SSD (`MZVL4512HBLU-00BTW`) | `Working` | `TRIM: Yes`, `NVMeFix`, `-nvmefoff` |
+| **Storage** | 512 GB Samsung PM9B1 NVMe SSD (`MZVL4512HBLU-00BTW`) | `Working` | `TRIM: Yes`, [`NVMeFix`](https://github.com/acidanthera/NVMeFix), `-nvmefoff` |
 | **Display** | 15.6" Full HD (1920×1080) 60 Hz eDP Panel | `Working` | Native brightness slider & Fn hotkeys |
 | **HDMI / External** | External Display Output | `Not Yet` | `XeGfxIntelFB` currently exposes 1 head (`debug.xegfx_agdc_maxfb: 1`) |
-| **Trackpad** | ASUS Precision Touchpad `ASUP1200` (`ETPD` / I2C) | `Working` | `VoodooI2C` + `VoodooI2CHID` (`-vi2c-force-polling`), tap-to-click enabled |
-| **Keyboard** | ASUS I8042 PS/2 Keyboard | `Working` | `VoodooPS2Controller` + `BrightnessKeys` + `AsusSMC` |
-| **Audio** | Realtek ALC256 (`10EC:0256`) + USB DAC + Bluetooth Audio | `Working` | `AppleALC` + `SimpleHDA` (`alcid=41`) |
-| **Bluetooth** | MediaTek MT7902 USB Bluetooth (`13d3:3579`) | `Working` | [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) |
+| **Trackpad** | ASUS Precision Touchpad `ASUP1200` (`ETPD` / I2C) | `Working` | [`VoodooI2C`](https://github.com/VoodooI2C/VoodooI2C) + `VoodooI2CHID` (`-vi2c-force-polling`), tap-to-click enabled |
+| **Keyboard** | ASUS I8042 PS/2 Keyboard | `Working` | [`VoodooPS2Controller`](https://github.com/acidanthera/VoodooPS2) + [`BrightnessKeys`](https://github.com/acidanthera/BrightnessKeys) + [`AsusSMC`](https://github.com/hieplpvip/AsusSMC) |
+| **Audio** | Realtek ALC256 (`10EC:0256`) + USB DAC + Bluetooth Audio | `Working` | [`AppleALC`](https://github.com/acidanthera/AppleALC) + [`SimpleHDA`](https://github.com/laobamac/SimpleHDA) (`alcid=41`) |
+| **Bluetooth** | MediaTek MT7902 USB Bluetooth (`13d3:3579`) | `Working` | [`SimpleMtkBtFw v1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) |
 | **Wi-Fi** | MediaTek Wi-Fi 6 MT7902 M.2 PCIe (`14C3:7902`) | `Working` | [`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless) |
 | **Webcam** | ShineTech `USB2.0 HD UVC WebCam` (`HS09`) | `Working` | Native plug-and-play |
-| **USB Ports** | USB-C, USB-A 3.2, USB-A 2.0 + internal BT (`HS10`) & Cam (`HS09`) | `Working` | Custom 10-port `UTBMap.kext` + `USBToolBox` |
-| **Battery / Power** | ASUS Battery & Power Telemetry | `Working` | `SMCBatteryManager` + `AsusSMC`, `pmset -b lowpowermode 0` |
+| **USB Ports** | USB-C, USB-A 3.2, USB-A 2.0 + internal BT (`HS10`) & Cam (`HS09`) | `Working` | Custom 10-port `UTBMap.kext` + [`USBToolBox`](https://github.com/USBToolBox/kext) |
+| **Battery / Power** | ASUS Battery & Power Telemetry | `Working` | [`SMCBatteryManager`](https://github.com/acidanthera/VirtualSMC) + [`AsusSMC`](https://github.com/hieplpvip/AsusSMC), `pmset -b lowpowermode 0` |
 
 ---
 
@@ -153,7 +153,7 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows 11.
 4. **Keep macOS Automatic Updates disabled** (`AutomaticDownload` / `AutomaticCheckEnabled` = `false`) so background updates don't interrupt your EFI.
 5. **Known quirk:** If YouTube audio in Brave occasionally drops out or sounds robotic after resuming, mute/unmute the Brave tab (caused by `coreaudiod` buffer/sample-rate mismatch between apps like Vorssaint and Brave).
-6. **Legacy `WhateverXe` baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
+6. **Legacy [`WhateverXe`](https://github.com/b00t0x/WhateverXe) baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
 
 ---
 
@@ -183,11 +183,12 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 
 ## Credits & Acknowledgements
 
+* **[jigyanshu-codes](https://github.com/jigyanshu-codes/WTLWireless)** — [`WTLWireless`](https://github.com/jigyanshu-codes/WTLWireless) (native MT7902 Wi-Fi), [`SimpleMtkBtFw`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (MT7902 Bluetooth), and X1504ZA verification
 * **[rodgod-rr](https://github.com/rodgod-rr/XeGfx-intel-drivers)** — `XeGfx` (`Metal 4`, live GPU %, `XeGfx Setup.app`), `XeGfxWebKit`, and `IntelHybridCores`
-* **[b00t0x](https://github.com/b00t0x/AMFIAnchor)** — `AMFIAnchor` (AMFI-ON code-signing trust anchor) and pioneering `WhateverXe`
-* **[Acidanthera](https://github.com/acidanthera)** — OpenCorePkg, Lilu, VirtualSMC (`SMCProcessor`, `SMCBatteryManager`), AppleALC, `BlueToolFixup`, NVMeFix, RestrictEvents, VoodooPS2, BrightnessKeys
-* **[laobamac](https://github.com/laobamac)** — `SimpleHDA` & upstream `SimpleMtkBtFw`
-* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw)** & **[jigyanshu-codes](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)** — MediaTek MT7902 Bluetooth support & X1504ZA verification
+* **[b00t0x](https://github.com/b00t0x/AMFIAnchor)** — [`AMFIAnchor`](https://github.com/b00t0x/AMFIAnchor) (AMFI-ON code-signing trust anchor) and pioneering [`WhateverXe`](https://github.com/b00t0x/WhateverXe)
+* **[Acidanthera](https://github.com/acidanthera)** — [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg), [Lilu](https://github.com/acidanthera/Lilu), [VirtualSMC](https://github.com/acidanthera/VirtualSMC) (`SMCProcessor`, `SMCBatteryManager`), [AppleALC](https://github.com/acidanthera/AppleALC), [BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM) (`BlueToolFixup`), [NVMeFix](https://github.com/acidanthera/NVMeFix), [RestrictEvents](https://github.com/acidanthera/RestrictEvents), [VoodooPS2](https://github.com/acidanthera/VoodooPS2), [BrightnessKeys](https://github.com/acidanthera/BrightnessKeys)
+* **[laobamac](https://github.com/laobamac)** — [`SimpleHDA`](https://github.com/laobamac/SimpleHDA) & upstream `SimpleMtkBtFw`
+* **[flxxxxddd](https://github.com/flxxxxddd/SimpleMtkBtFw)** — `SimpleMtkBtFw` connac2 & Bluetooth audio patcher
 * **[indygreg / apple-platform-rs](https://github.com/indygreg/apple-platform-rs)** — `rcodesign`
 * **[Alexandred](https://github.com/alexandred)** & **[CoolStar](https://github.com/coolstar)** — `VoodooI2C` & `VoodooGPIO`
 * **[DhinakG / USBToolBox](https://github.com/USBToolBox)** — `USBToolBox` & custom port mapping
