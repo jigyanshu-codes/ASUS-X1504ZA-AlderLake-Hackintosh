@@ -12,14 +12,14 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 
 > [!NOTE]
 > **December 2026 Milestone: Full Native Experience on macOS Tahoe 26.7.4**
-> * **`XeGfx v0.2.1-2` (`Metal 4`):** `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC).
-> * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave).
-> * **`IntelHybridCores 0.5.1`:** Unlocked **`25 W` PL1 on AC** (+67% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with zero panics.
+> * **`XeGfx v0.3.0` + `xe-live` (`Metal 4`):** `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC). **`16x` lower IRQ spin latency** (`742 µs` -> `46 µs`), **`98x` fewer alloc misses**, **`4.6x` faster `clear`** (`2.44 ms`), and **`1.8x` faster `blit`** (`1.61 ms`).
+> * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave). Built-in AMFI ON signing is now also shipped right inside `XeGfx Setup 0.3.0` ([#10](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/10)).
+> * **`IntelHybridCores 0.5.1`:** Unlocked **`28 W` PL1 on AC** (official `cTDP L2` ceiling, +87% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with `hc_boost=0` and zero panics.
 > * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
 * **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix) + [`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire):** Smoother macOS Tahoe Liquid Glass / WindowServer animations (Mission Control, App Exposé, space swipes, Genie minimize, live resize) purely in RAM via Lilu.
 
 > [!IMPORTANT]
-> The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.2.1-2` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
+> The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.3.0` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
 
 ---
 
@@ -28,8 +28,8 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 | Component | Hardware Details | Status | Notes |
 | :--- | :--- | :---: | :--- |
 | **Model** | ASUS Vivobook 15 `X1504ZA` | `Supported` | Dual-boot: macOS Tahoe `26.7.4` + Windows 11 |
-| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | [`IntelHybridCores 0.5.1`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`P 0x3`, `E 0x3fc`, `25 W` AC PL1, `mode 4`) + [`SMCProcessor 1.3.9`](https://github.com/acidanthera/VirtualSMC) |
-| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via [`XeGfx v0.2.1-2`](https://github.com/rodgod-rr/XeGfx-intel-drivers) |
+| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | [`IntelHybridCores 0.5.1`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`P 0x3`, `E 0x3fc`, `28 W` AC PL1, `mode 4`, `hc_boost=0`) + [`SMCProcessor 1.3.9`](https://github.com/acidanthera/VirtualSMC) |
+| **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via [`XeGfx v0.3.0`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`xe-live` enabled) |
 | **Security / TCC** | AMFI & macOS 26 TCC Prompts (Mic, Camera, Screen Recording) | `Working` | **AMFI ON** via [`b00t0x/AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor) + local RSA CA chain |
 | **RAM** | 20 GB DDR4 3200 MHz (4 GB Onboard + 16 GB SO-DIMM) | `Working` | Dual-Channel |
 | **Storage** | 512 GB Samsung PM9B1 NVMe SSD (`MZVL4512HBLU-00BTW`) | `Working` | `TRIM: Yes`, [`NVMeFix`](https://github.com/acidanthera/NVMeFix), `-nvmefoff` |
@@ -48,8 +48,8 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 
 ## Key Upgrades (Dec 2026 Stack)
 
-### 1. Intel Iris Xe `Metal 4` (`rodgod-rr/XeGfx-intel-drivers v0.2.1-2`)
-Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graphics acceleration to macOS Tahoe `26.7.4`:
+### 1. Intel Iris Xe `Metal 4` (`rodgod-rr/XeGfx-intel-drivers v0.3.0`)
+Replacing `WhateverXe v0.7.0` with **`XeGfx v0.3.0`** (with optional `xe-live`: `echo "1981833728 64387" | sudo tee /Library/GPUBundles/nvmtl-xe/xe-live`) brings full modern graphics acceleration to macOS Tahoe `26.7.4`:
 * **`Metal 4`** with `15360 MB` dynamic VRAM and live **GPU Utilization %** exposed in `PerformanceStatistics` (works in Activity Monitor, Vorssaint, and TMOG).
 * **Safari GPU Sandbox:** `XeGfxWebKit.kext (1.0.0)` enables native Metal 4 acceleration in Safari.
 * **Brave (`159.x`, `Sandboxed: true`, no `--disable-gpu-sandbox`, `0` GPU crashes):**
@@ -102,7 +102,7 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.2.1-2`** brings full modern graph
 ### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
 * **`CpuTopologyRebuild.kext` is kept disabled.** It caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114-118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
 * **`IntelHybridCores 0.5.1`** replaces it with **zero panics**, unlocking:
-  * `debug.hc_pl1=15,25`: `15 W` on battery, **`25 W` on AC** (`MMIO PL1` unlocked, ASUS `cTDP L2 = 28 W`, **+67%** over the 15 W BIOS cap)
+  * `debug.hc_pl1=15,28`: `15 W` on battery, **`28 W` on AC** (`MMIO PL1` unlocked to official Intel `cTDP L2 = 28 W` max, **+87%** over the 15 W BIOS cap)
   * `debug.hc_mode=4`: strict Apple Silicon-style E-core background isolation
 * **`SMCProcessor 1.3.9`** adds live CPU temperature and wattage telemetry.
 * **Locked GPU tuning:**
@@ -119,7 +119,7 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 ```
 
 ### 5. Liquid Glass & WindowServer Smoothness (`CASyncFix 0.9.0` + `SharedCacheWire 0.1.1`)
-* Tested on macOS Tahoe `26.7.4` (`25G429`) alongside `XeGfx v0.2.1-2`, `AMFIAnchor 0.1.2`, and `IntelHybridCores 0.5.1`.
+* Tested on macOS Tahoe `26.7.4` (`25G429`) alongside `XeGfx v0.3.0`, `AMFIAnchor 0.1.2`, and `IntelHybridCores 0.5.1`.
 * **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix)** (load right after `Lilu.kext`, `MinKernel: 25.0.0`) removes QuartzCore's periodic `waitUntilCompleted` CPU stall (`finish_every = 128`), raises `flush_every` to `256`, and flattens glass windows during whole-window animations. Reversible with `-casynccoff`.
 * **[`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire)** (load **last** in `Kernel -> Add`, ~4.5 MB RAM) keeps patched dyld shared cache pages wired to avoid `SIGBUS` crashes under memory pressure.
 
@@ -132,7 +132,16 @@ sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 | `XeGfx v0.1.4` (defaults) | `6.72 ms` | N/A | N/A | N/A | N/A |
 | `XeGfx v0.1.6` (`1200 MHz`, `512 MB` pool) | `4.09 ms` | `2.95 ms` | `11.22 ms` | `293 µs` | `72 µs` |
 | `XeGfx v0.2.1-2` + `IHC 0.5.1` (`mode 2`) | **`3.24 ms`** (2.1× faster) | `2.99 ms` | **`4.22 ms`** | **`208 µs`** (`0.08%` slow) | **`58 µs`** (`0` slow, 4.1× faster) |
-| `XeGfx v0.2.1-2` + `IHC 0.5.1` (**`25 W` PL1, `mode 4`**) | `3.71 ms` | **`2.78 ms`** (`max 3.19`) | `5.49 ms` | N/A | N/A |
+| `XeGfx v0.2.1-2` + `IHC 0.5.1` (`25 W` PL1, `mode 4`) | `3.71 ms` | `2.78 ms` (`max 3.19`) | `5.49 ms` | N/A | N/A |
+| `XeGfx v0.3.0` + `IHC 0.5.1` (`28 W` PL1, `mode 4`, default) | `3.71 ms` (`min 2.77`) | **`1.67 ms`** (`max 2.16`) | `5.75 ms` (`min 1.93`) | N/A | N/A |
+| **`XeGfx v0.3.0 + xe-live`** (`1981833728 64387`, `28 W`, `mode 4`) | **`3.04 ms`** (`min 2.31`, **2.2× faster**) | **`1.61 ms`** (`min 1.27`, **1.8× faster**) | **`2.44 ms`** (`min 1.70`, **4.6× faster**) | **`106 µs`** (**2× faster**) | **`84 µs`** (`0` slow) |
+
+Additional `v0.3.0 + xe-live` telemetry vs `v0.2.1-2`:
+* **IRQ spin max latency:** `742 µs` -> **`46 µs`** (**16× lower**)
+* **Memory allocation misses:** `191,105` -> **`1,952`** (**98× fewer**)
+* **Idle `WindowServer` CPU:** `~45.5%` -> **`~21.9%`**
+* **Verification errors:** `0/64` clear, `0/256` blit
+* **Optional UI animation speedups** (all animations stay ON): `NSWindowResizeTime = 0.05`, `expose-animation-duration = 0.1`, `autohide-delay = 0`, `autohide-time-modifier = 0.15`
 
 ---
 
