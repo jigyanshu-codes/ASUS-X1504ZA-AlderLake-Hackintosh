@@ -166,7 +166,13 @@ Additional `v0.3.0 + xe-live` telemetry vs `v0.2.1-2`:
 
 ## Installation & Safety Notes
 
-1. **BIOS Settings (`F2`):** Disable Secure Boot, Fast Boot, and Intel VMD/RAID (`AHCI`); enable `VT-x`.
+1. **BIOS Settings (`F2`) - CRITICAL for booting past `EB|LOG:EXITBS:START`:**
+   * **Secure Boot:** `Disabled`
+   * **Fast Boot:** `Disabled`
+   * **Hyper-Threading:** `Disabled` *(Leaving Hyper-Threading ON is a major cause of getting stuck at **`EB|LOG:EXITBS:START`** on 12th-Gen Alder Lake laptops; confirmed on this X1504ZA and reported by others in Issues.)*
+   * **Intel VMD / RAID:** `Disabled` (`AHCI` mode)
+   * **VT-x:** `Enabled`
+   * Also keep `CpuTopologyRebuild.kext` disabled (causes audio breakage and severe video stuttering on this laptop).
 2. **Generate Unique SMBIOS (`MacBookPro16,2`):** The included [`EFI/OC/config.plist`](EFI/OC/config.plist) uses sanitized placeholders (`C02000000000`). Generate unique values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) (see [`Utilities/generate_smbios.md`](Utilities/generate_smbios.md)).
 3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows.
 4. **Keep macOS Automatic Updates disabled** (`AutomaticDownload` / `AutomaticCheckEnabled` = `false`) so background updates don't interrupt your EFI.
