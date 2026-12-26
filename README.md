@@ -16,10 +16,10 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 > * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave). Built-in AMFI ON signing is now also shipped right inside `XeGfx Setup 0.3.0` ([#10](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/10)).
 > * **`IntelHybridCores 0.5.1`:** Unlocked **`28 W` PL1 on AC** (official `cTDP L2` ceiling, +87% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with `hc_boost=0` and zero panics.
 > * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
-* **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix) + [`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire):** Smoother macOS Tahoe Liquid Glass / WindowServer animations (Mission Control, App Exposé, space swipes, Genie minimize, live resize) purely in RAM via Lilu.
+> * **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix) + [`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire):** Smoother macOS Tahoe Liquid Glass / WindowServer animations (Mission Control, App Exposé, space swipes, Genie minimize, live resize) purely in RAM via Lilu.
 
 > [!IMPORTANT]
-> The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). The sections and scripts in [`Utilities/amfianchor/`](Utilities/amfianchor/) document and automate the live **Dec 2026 `XeGfx v0.3.0` + `AMFIAnchor 0.1.2` + `IntelHybridCores 0.5.1`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
+> The `EFI/` folder currently committed in this repository is the sanitized **OpenCore `1.0.8` baseline** (placeholder SMBIOS serials, `WhateverXe v0.7.0`). It does **not** bundle `WTLWireless.kext`, `XeGfx*.kext`, `AMFIAnchor.kext`, `IntelHybridCores.kext`, `CASyncFix.kext`, or `SharedCacheWire.kext`. Follow the upgrade sections below and [`Utilities/amfianchor/`](Utilities/amfianchor/) for the live **Dec 2026 macOS Tahoe `26.7.4`** stack. Private signing keys (`~/xegfx-amfi-signing/`) and personal SMBIOS values are **never** included in this repo.
 
 ---
 
@@ -56,7 +56,10 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.3.0`** (with optional `xe-live`: 
   * `GraphiteDawnMetal`, WebGL / WebGL2 / WebGPU = **Hardware accelerated**
   * **Hardware Decode (`PWR:Yes`):** H.264 / VP9 Profile 0 & 2 HDR (up to `4096×4096`), H.265/HEVC Main & Main10 / AV1 Main10 HDR (up to `8192×8192`)
   * **Hardware Encode:** H.264 (Baseline / Main / High) & H.265/HEVC Main (up to `4096×2304` / `120 fps`)
-* **Antigravity IDE & Discord:** Full GPU acceleration with sandbox enabled; `XeGfx Setup.app` (`0.2.1-2`) included in `/Applications`.
+* **Antigravity IDE & Discord:** Full GPU acceleration with sandbox enabled; `XeGfx Setup.app` (`0.3.0`) included in `/Applications`.
+
+> [!IMPORTANT]
+> **Post-install only:** `XeGfx` is **not** for booting macOS Recovery USB. Complete installation first, then switch from your basic/WhateverXe setup to `XeGfx`. Do **not** mix `WhateverGreen.kext`, `WhateverXe.kext`, or `-igfxvesa` alongside `XeGfx`.
 
 > [!WARNING]
 > **Dual Boot-Guard NVRAM Variables:**
@@ -95,9 +98,21 @@ Replacing `WhateverXe v0.7.0` with **`XeGfx v0.3.0`** (with optional `xe-live`: 
    Expect `InstallStatus = 1`, `AnchorReady = 1`, `AnchorCount = 1`, `RejectedAnchors = 0`.
 5. **Only after confirming `InstallStatus = 1`**, remove `amfi_get_out_of_my_way=1` from `boot-args` and reboot. Test on a USB EFI first!
 
-### 3. MediaTek MT7902 Wi-Fi & Bluetooth
-* **Wi-Fi (`14C3:7902`):** Working natively via [`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless).
-* **Bluetooth (`13d3:3579`):** Working via `BlueToolFixup` + [SimpleMtkBtFw v1.1.1](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1) (`-btlfxboardid -btlfxallowanyaddr`).
+### 3. MediaTek MT7902 Wi-Fi & Bluetooth (macOS Tahoe `26.7.4`)
+The committed baseline `EFI/OC/` includes `BlueToolFixup.kext`, `SimpleMtkBtFw.kext` (`v1.1.1`), and `SimpleMtkBtPatcher.kext`, but does **not** bundle `WTLWireless.kext`. To enable both Wi-Fi and Bluetooth:
+
+1. **Keep the PCIe Wi-Fi slot enabled:** In `EFI/OC/config.plist` under `ACPI -> Add`, make sure `SSDT-Disable_Network_RP07.aml` is **`Enabled: false`**. (Already set to `false` in the latest repo `config.plist`; older copies had it `true`, which hides the MT7902 completely.)
+2. **Add [`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)** to `EFI/OC/Kexts/` and enable **both** entries under `Kernel -> Add` in this exact order:
+   * `WTLWireless.kext`
+   * `WTLWireless.kext/Contents/PlugIns/WTLWirelessNative.kext`
+3. **Keep Bluetooth kexts enabled:** `BlueToolFixup.kext`, `SimpleMtkBtFw.kext` (`v1.1.1`), and `SimpleMtkBtPatcher.kext`.
+4. **Add the mandatory MT7902 `boot-args`:**
+   ```text
+   mtk7902=1 mtkfe=native mtknativeif=1 -btlfxboardid -btlfxallowanyaddr -smbtcompatoff
+   ```
+   > [!NOTE]
+   > Without `mtk7902=1`, `WTLWireless` stays in report-only mode (`W1 stop: opt-in chip without its boot-arg, report only`).
+5. **Troubleshooting:** Check driver status with `ioreg -rn WTLWireless | grep MtkState`. If a hard freeze or crash leaves the card stuck at `W1 fail: drv_own`, a warm reboot will not reset it: boot into **Windows 11 once** or unplug AC and hold the power button for 15-20 seconds (EC reset).
 
 ### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
 * **`CpuTopologyRebuild.kext` is kept disabled.** It caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114-118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
@@ -117,6 +132,9 @@ sudo cp Utilities/amfianchor/local.xegfx.tune.plist /Library/LaunchDaemons/
 sudo chown root:wheel /Library/LaunchDaemons/local.xegfx.tune.plist
 sudo launchctl bootstrap system /Library/LaunchDaemons/local.xegfx.tune.plist
 ```
+
+> [!TIP]
+> If you are diagnosing freezes or micro-stutters on `XeGfx v0.3.0` (tracked in [rodgod-rr/XeGfx-intel-drivers#23](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/23)), test with **defaults first** (skip `xegfx-tune.sh` so `vm_pool`, `freq_min`, `hc_pl1`, and `hc_mode` stay at stock values), then re-enable tuning one parameter at a time.
 
 ### 5. Liquid Glass & WindowServer Smoothness (`CASyncFix 0.9.0` + `SharedCacheWire 0.1.1`)
 * Tested on macOS Tahoe `26.7.4` (`25G429`) alongside `XeGfx v0.3.0`, `AMFIAnchor 0.1.2`, and `IntelHybridCores 0.5.1`.
@@ -176,8 +194,9 @@ Additional `v0.3.0 + xe-live` telemetry vs `v0.2.1-2`:
 2. **Generate Unique SMBIOS (`MacBookPro16,2`):** The included [`EFI/OC/config.plist`](EFI/OC/config.plist) uses sanitized placeholders (`C02000000000`). Generate unique values with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) (see [`Utilities/generate_smbios.md`](Utilities/generate_smbios.md)).
 3. **Always back up `config.plist` and test on a USB EFI first.** Never delete or overwrite `/EFI/Microsoft` on your internal NVMe SSD when dual-booting Windows.
 4. **Keep macOS Automatic Updates disabled** (`AutomaticDownload` / `AutomaticCheckEnabled` = `false`) so background updates don't interrupt your EFI.
-5. **Known quirk:** If YouTube audio in Brave occasionally drops out or sounds robotic after resuming, mute/unmute the Brave tab (caused by `coreaudiod` buffer/sample-rate mismatch between apps like Vorssaint and Brave).
-6. **Legacy [`WhateverXe`](https://github.com/b00t0x/WhateverXe) baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
+5. **Keep key hardware `boot-args`:** `-nvmefoff` (Samsung PM9B1 NVMe stability) and `-vi2c-force-polling` (ASUS I2C trackpad).
+6. **Known quirk:** If YouTube audio in Brave occasionally drops out or sounds robotic after resuming, mute/unmute the Brave tab (caused by `coreaudiod` buffer/sample-rate mismatch between apps like Vorssaint and Brave).
+7. **Legacy [`WhateverXe`](https://github.com/b00t0x/WhateverXe) baseline:** [`Utilities/activate_acceleration.sh`](Utilities/activate_acceleration.sh) is retained in the repo for anyone still using the older `WhateverXe v0.7.0` EFI baseline in `EFI/`.
 
 ---
 
