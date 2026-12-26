@@ -19,12 +19,12 @@ for _ in $(seq 1 30); do
     /usr/sbin/sysctl -w debug.xegfx_freq_min=1200 >/dev/null 2>&1
     # 512 MB page pool (sweet spot on 20 GB RAM)
     /usr/sbin/sysctl -w debug.xegfx_vm_pool=512 >/dev/null 2>&1
-    # IntelHybridCores: 15 W on battery, 28 W on AC (official Intel cTDP L2 max)
-    /usr/sbin/sysctl -w debug.hc_pl1=15,28 >/dev/null 2>&1
-    # IntelHybridCores: Mode 4 (strict Apple Silicon-style E-core background isolation)
-    /usr/sbin/sysctl -w debug.hc_mode=4 >/dev/null 2>&1
-    # Keep forced P-core boosting off so WindowServer stays responsive
-    /usr/sbin/sysctl -w debug.hc_boost=0 >/dev/null 2>&1
+    # IntelHybridCores 0.5.1 is currently kept disabled while investigating hard freezes
+    # and up_hold/xegfx_spin stalls (rodgod-rr/XeGfx-intel-drivers#23).
+    # Uncomment only if you intentionally run IntelHybridCores:
+    # /usr/sbin/sysctl -w debug.hc_pl1=15,28 >/dev/null 2>&1
+    # /usr/sbin/sysctl -w debug.hc_mode=4 >/dev/null 2>&1
+    # /usr/sbin/sysctl -w debug.hc_boost=0 >/dev/null 2>&1
     exit 0
   fi
   sleep 2

@@ -12,9 +12,8 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 
 > [!NOTE]
 > **December 2026 Milestone: Full Native Experience on macOS Tahoe 26.7.4**
-> * **`XeGfx v0.3.0` + `xe-live` (`Metal 4`):** `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC). **`16x` lower IRQ spin latency** (`742 µs` -> `46 µs`), **`98x` fewer alloc misses**, **`4.6x` faster `clear`** (`2.44 ms`), and **`1.8x` faster `blit`** (`1.61 ms`).
+> * **`XeGfx v0.3.0` (`Metal 4`):** `15360 MB` dynamic VRAM, live **GPU Utilization %** in Activity Monitor / Vorssaint / TMOG, Safari (`XeGfxWebKit`), and Brave (**sandbox ON**, 4K HDR hardware decode for H.264, HEVC, AV1, VP9 + HW encode for H.264/HEVC). Best stability/latency achieved with `CASyncFix 0.9.0` + `SharedCacheWire 0.1.1` ON, `freq_min=1200`, `vm_pool=512`, and **`IntelHybridCores 0.5.1` kept OFF** (tracking hard freezes in [rodgod-rr/XeGfx-intel-drivers#23](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/23)).
 > * **`AMFIAnchor 0.1.2` (AMFI 100% ON):** Booting **without `amfi_get_out_of_my_way=1`**, restoring system-wide macOS 26 TCC prompts (`Microphone` verified working in native Discord 2.0 and Brave). Built-in AMFI ON signing is now also shipped right inside `XeGfx Setup 0.3.0` ([#10](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/10)).
-> * **`IntelHybridCores 0.5.1`:** Unlocked **`28 W` PL1 on AC** (official `cTDP L2` ceiling, +87% over 15 W BIOS cap) and **`mode 4`** strict E-core background isolation with `hc_boost=0` and zero panics.
 > * **Native MediaTek MT7902 Wi-Fi ([`WTLWireless 0.15.0`](https://github.com/jigyanshu-codes/WTLWireless)) & Bluetooth ([`SimpleMtkBtFw 1.1.1`](https://github.com/jigyanshu-codes/SimpleMtkBtFw/releases/tag/v1.1.1)).**
 > * **[`CASyncFix 0.9.0`](https://github.com/trungkiengrxer/CASyncFix) + [`SharedCacheWire 0.1.1`](https://github.com/trungkiengrxer/SharedCacheWire):** Smoother macOS Tahoe Liquid Glass / WindowServer animations (Mission Control, App Exposé, space swipes, Genie minimize, live resize) purely in RAM via Lilu.
 
@@ -28,7 +27,7 @@ A verified OpenCore `1.0.8` Hackintosh guide, reusable **`AMFIAnchor`** signing 
 | Component | Hardware Details | Status | Notes |
 | :--- | :--- | :---: | :--- |
 | **Model** | ASUS Vivobook 15 `X1504ZA` | `Supported` | Dual-boot: macOS Tahoe `26.7.4` + Windows 11 |
-| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | [`IntelHybridCores 0.5.1`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`P 0x3`, `E 0x3fc`, `28 W` AC PL1, `mode 4`, `hc_boost=0`) + [`SMCProcessor 1.3.9`](https://github.com/acidanthera/VirtualSMC) |
+| **Processor** | Intel Core i5-1235U (2 P-Cores + 8 E-Cores, Alder Lake-U) | `Working` | Default macOS scheduler (`hw.logicalcpu: 10`) + [`SMCProcessor 1.3.9`](https://github.com/acidanthera/VirtualSMC). `IntelHybridCores 0.5.1` currently kept **OFF** while testing freezes ([#23](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/23)). |
 | **Integrated GPU** | Intel Iris Xe Graphics GT2 (`8086:46A8`) | `Working` | `15360 MB` dynamic VRAM, **`Metal 4`**, live GPU % via [`XeGfx v0.3.0`](https://github.com/rodgod-rr/XeGfx-intel-drivers) (`xe-live` enabled) |
 | **Security / TCC** | AMFI & macOS 26 TCC Prompts (Mic, Camera, Screen Recording) | `Working` | **AMFI ON** via [`b00t0x/AMFIAnchor 0.1.2`](https://github.com/b00t0x/AMFIAnchor) + local RSA CA chain |
 | **RAM** | 20 GB DDR4 3200 MHz (4 GB Onboard + 16 GB SO-DIMM) | `Working` | Dual-Channel |
@@ -114,15 +113,21 @@ The committed baseline `EFI/OC/` includes `BlueToolFixup.kext`, `SimpleMtkBtFw.k
    > Without `mtk7902=1`, `WTLWireless` stays in report-only mode (`W1 stop: opt-in chip without its boot-arg, report only`).
 5. **Troubleshooting:** Check driver status with `ioreg -rn WTLWireless | grep MtkState`. If a hard freeze or crash leaves the card stuck at `W1 fail: drv_own`, a warm reboot will not reset it: boot into **Windows 11 once** or unplug AC and hold the power button for 15-20 seconds (EC reset).
 
-### 4. Hybrid CPU Scheduling & Performance Tuning (`IntelHybridCores 0.5.1`)
+### 4. Hybrid CPU Scheduling & Performance Tuning
 * **`CpuTopologyRebuild.kext` is kept disabled.** It caused reproducible `xg_irqoff_check` panics (`XeGfx + 0x9e566`, `114-118 ms` IRQ-off) and audio/video rubber-banding on this i5-1235U.
-* **`IntelHybridCores 0.5.1`** replaces it with **zero panics**, unlocking:
-  * `debug.hc_pl1=15,28`: `15 W` on battery, **`28 W` on AC** (`MMIO PL1` unlocked to official Intel `cTDP L2 = 28 W` max, **+87%** over the 15 W BIOS cap)
-  * `debug.hc_mode=4`: strict Apple Silicon-style E-core background isolation
+* **`IntelHybridCores 0.5.1` is currently kept disabled (Dec 26 stability update):**
+  * During testing on `XeGfx v0.3.0`, we hit 6 silent hard freezes (including in `stage 0` fallback) and severe `up_hold` / IRQ spin stalls even with `xegfx-tune.sh`, `xe-live`, Discord screen share, `CASyncFix`, and `SharedCacheWire` turned off.
+  * Disabling `IntelHybridCores 0.5.1` (while keeping `CASyncFix 0.9.0` + `SharedCacheWire 0.1.1` **ON**) immediately eliminated the freezes during testing and improved live metrics dramatically:
+    * **`debug.xegfx_spin max_us`:** `1,061 us` -> **`41 us`** (25.9x lower)
+    * **`up_hold` slow / max:** `461` (`78.9 ms`) -> **`1`** (`22.7 ms`)
+    * **`hold_block` slow / max:** `141` (`21.1 ms`) -> **`0`** (`3.2 ms`)
+    * **`pool_new` slow / max:** `7` (`6.3 ms`) -> **`0`** (`3.4 ms`)
+    * **`vp_shmem` max:** `106.7 ms` -> **`37.0 ms`**
+  * Tracked in [rodgod-rr/XeGfx-intel-drivers#23](https://github.com/rodgod-rr/XeGfx-intel-drivers/issues/23). Only re-enable `IntelHybridCores` if you want to test `0.5.2+` (e.g. `-hcschedoff` split test).
 * **`SMCProcessor 1.3.9`** adds live CPU temperature and wattage telemetry.
 * **Locked GPU tuning:**
   * `debug.xegfx_freq_min=1200` (full `RP0 1200 MHz` floor; use `1000` for quieter fan)
-  * `debug.xegfx_vm_pool=512` (512 MB page pool; dropped `pool_new` misses from `43%` → `5%`)
+  * `debug.xegfx_vm_pool=512` (512 MB page pool; dropped `pool_new` misses from `43%` -> `5%`)
 
 Install the safe `stage == 7`-guarded LaunchDaemon from [`Utilities/amfianchor/`](Utilities/amfianchor/):
 ```bash
