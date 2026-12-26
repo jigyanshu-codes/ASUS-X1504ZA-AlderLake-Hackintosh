@@ -3,7 +3,20 @@ set -euo pipefail
 
 # Generates your own private RSA signing chain + codeless AMFIAnchor injector kext
 # following b00t0x/AMFIAnchor Docs/Signing.md.
-# Private keys stay strictly in ~/xegfx-amfi-signing/ — NEVER commit or share them.
+# Private keys stay strictly in ~/xegfx-amfi-signing/ - NEVER commit or share them.
+# Script by Jigyanshu Thakur (jigyanshu-codes)
+
+cat <<'BANNER'
+     ██╗██╗ ██████╗██╗   ██╗ █████╗ ███╗   ██╗███████╗██╗  ██╗██╗   ██╗
+     ██║██║██╔════╝╚██╗ ██╔╝██╔══██╗████╗  ██║██╔════╝██║  ██║██║   ██║
+     ██║██║██║  ███╗╚████╔╝ ███████║██╔██╗ ██║███████╗███████║██║   ██║
+██   ██║██║██║   ██║ ╚██╔╝  ██╔══██║██║╚██╗██║╚════██║██╔══██║██║   ██║
+╚█████╔╝██║╚██████╔╝  ██║   ██║  ██║██║ ╚████║███████║██║  ██║╚██████╔╝
+ ╚════╝ ╚═╝ ╚═════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝
+  AMFIAnchor CA Setup  |  Copyright (c) 2026 Jigyanshu Thakur (jigyanshu-codes)
+  https://github.com/jigyanshu-codes/ASUS-X1504ZA-AlderLake-Hackintosh
+BANNER
+echo ""
 
 AMFIANCHOR_VER="${AMFIANCHOR_VER:-0.1.2}"
 RCODESIGN_VER="${RCODESIGN_VER:-0.29.0}"
@@ -36,7 +49,7 @@ tar -xzf rcodesign.tar.gz -C rcodesign_bin
 echo "=== 3. Generate local RSA signing chain in $SIGN_DIR ==="
 umask 077
 if [ -d "$SIGN_DIR" ]; then
-  echo "Existing chain found at $SIGN_DIR — reusing it."
+  echo "Existing chain found at $SIGN_DIR - reusing it."
 else
   mkdir -p "$SIGN_DIR"
   cd "$SIGN_DIR"

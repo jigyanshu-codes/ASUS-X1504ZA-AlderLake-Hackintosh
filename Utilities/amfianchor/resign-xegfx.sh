@@ -4,6 +4,19 @@ set -euo pipefail
 # Re-signs /Library/GPUBundles/NVMTLDriverXe.bundle and /Library/GPUBundles/nvmtl-xe/*.dylib
 # using your private local CA chain created by setup-ca.sh.
 # Run this after installing or updating XeGfx.
+# Script by Jigyanshu Thakur (jigyanshu-codes)
+
+cat <<'BANNER'
+     ██╗██╗ ██████╗██╗   ██╗ █████╗ ███╗   ██╗███████╗██╗  ██╗██╗   ██╗
+     ██║██║██╔════╝╚██╗ ██╔╝██╔══██╗████╗  ██║██╔════╝██║  ██║██║   ██║
+     ██║██║██║  ███╗╚████╔╝ ███████║██╔██╗ ██║███████╗███████║██║   ██║
+██   ██║██║██║   ██║ ╚██╔╝  ██╔══██║██║╚██╗██║╚════██║██╔══██║██║   ██║
+╚█████╔╝██║╚██████╔╝  ██║   ██║  ██║██║ ╚████║███████║██║  ██║╚██████╔╝
+ ╚════╝ ╚═╝ ╚═════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝
+  XeGfx Re-Signer      |  Copyright (c) 2026 Jigyanshu Thakur (jigyanshu-codes)
+  https://github.com/jigyanshu-codes/ASUS-X1504ZA-AlderLake-Hackintosh
+BANNER
+echo ""
 
 SIGN_DIR="$HOME/xegfx-amfi-signing"
 WORK_DIR="${WORK_DIR:-$HOME/amfianchor-build}"

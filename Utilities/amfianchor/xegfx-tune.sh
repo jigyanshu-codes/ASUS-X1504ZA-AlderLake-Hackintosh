@@ -1,4 +1,13 @@
 #!/bin/bash
+#      ██╗██╗ ██████╗██╗   ██╗ █████╗ ███╗   ██╗███████╗██╗  ██╗██╗   ██╗
+#      ██║██║██╔════╝╚██╗ ██╔╝██╔══██╗████╗  ██║██╔════╝██║  ██║██║   ██║
+#      ██║██║██║  ███╗╚████╔╝ ███████║██╔██╗ ██║███████╗███████║██║   ██║
+# ██   ██║██║██║   ██║ ╚██╔╝  ██╔══██║██║╚██╗██║╚════██║██╔══██║██║   ██║
+# ╚█████╔╝██║╚██████╔╝  ██║   ██║  ██║██║ ╚████║███████║██║  ██║╚██████╔╝
+#  ╚════╝ ╚═╝ ╚═════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝
+#   XeGfx Tuner | Copyright (c) 2026 Jigyanshu Thakur (jigyanshu-codes)
+#   https://github.com/jigyanshu-codes/ASUS-X1504ZA-AlderLake-Hackintosh
+#
 # Applies locked XeGfx + IntelHybridCores performance tuning safely after boot.
 # Skips automatically if XeGfx booted in unaccelerated fallback mode.
 # Keep hc_boost=0 and vm_pool=512 (hc_boost=1 starved WindowServer on 2 P-cores;
